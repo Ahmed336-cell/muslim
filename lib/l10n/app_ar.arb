@@ -326,6 +326,7 @@
   "identifyFailed": "تعذر التعرف على هذه التلاوة.",
   "identifyBeta": "تجريبي",
   "identifyInaccurate": "قد لا تكون النتيجة دقيقة",
+  "reciteInaccurate": "ما زال غير دقيق",
   "surahCount": "{n} سورة",
   "listenFromHere": "استمع من هنا",
   "listenPage": "استمع إلى هذه الصفحة",

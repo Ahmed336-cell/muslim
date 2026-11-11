@@ -35,6 +35,18 @@ void main() {
     expect(fatiha.text, startsWith('بِسْمِ'));
     final iqra = await text.ayah(96, 19, Mushaf.simple);
     expect(iqra.sajda, isTrue);
+    expect(iqra.text.contains('۩'), isFalse);
+    expect(sajdaOverlineWordIndex(96, 19, iqra.text), 3); // وَاسْجُدْ
+    final inshiqaq = await text.ayah(84, 21, Mushaf.uthmani);
+    expect(inshiqaq.sajda, isTrue);
+    expect(sajdaOverlineWordIndex(84, 21, inshiqaq.text), 5); // يَسْجُدُونَ
+    // النحل: overline on يسجد in 49, ۩ after 50.
+    final nahl49 = await text.ayah(16, 49, Mushaf.uthmani);
+    final nahl50 = await text.ayah(16, 50, Mushaf.uthmani);
+    expect(nahl49.sajda, isFalse);
+    expect(nahl50.sajda, isTrue);
+    expect(sajdaOverlineWordIndex(16, 49, nahl49.text), 1);
+    expect(sajdaOverlineWordIndex(16, 50, nahl50.text), isNull);
     expect(iqra.juz, 30);
     final tajweed = await text.ayah(2, 2, Mushaf.tajweed);
     expect(tajweed.text, contains('['));

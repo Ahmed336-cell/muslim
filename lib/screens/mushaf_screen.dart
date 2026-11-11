@@ -482,13 +482,10 @@ class _PageBody extends StatelessWidget {
             : (a.surah, a.number) == reciting
             ? colors.brass.withValues(alpha: .22)
             : null,
+        overlineWord: sajdaOverlineWordIndex(a.surah, a.number, a.text),
+        overlineColor: colors.mark,
       ),
       const TextSpan(text: '\u00A0'),
-      if (a.sajda)
-        TextSpan(
-          text: '۩\u00A0',
-          style: TextStyle(color: colors.mark),
-        ),
       WidgetSpan(
         alignment: PlaceholderAlignment.middle,
         child: ExcludeSemantics(
@@ -505,6 +502,14 @@ class _PageBody extends StatelessWidget {
           ),
         ),
       ),
+      // Print mushaf: mihrab after the ayah marker — drawn, not font ۩.
+      if (a.sajda) ...[
+        const TextSpan(text: '\u00A0'),
+        WidgetSpan(
+          alignment: PlaceholderAlignment.middle,
+          child: SajdaMark(size: fs, color: colors.mark),
+        ),
+      ],
       const TextSpan(text: ' '),
     ],
   ];
@@ -523,7 +528,10 @@ class _PageBody extends StatelessWidget {
     return _fits[(page.number, page.mushaf, maxFont, width, height)] ??= () {
       double measure(double fs, double lh) {
         var total = 0.0;
-        double paragraph(List<InlineSpan> spans, int markers) {
+        double paragraph(
+          List<InlineSpan> spans,
+          List<PlaceholderDimensions> slots,
+        ) {
           final painter = TextPainter(
             text: TextSpan(
               children: spans,
@@ -533,13 +541,7 @@ class _PageBody extends StatelessWidget {
             textDirection: TextDirection.rtl,
           );
           painter
-            ..setPlaceholderDimensions([
-              for (var i = 0; i < markers; i++)
-                PlaceholderDimensions(
-                  size: Size.square(fs * 1.25),
-                  alignment: PlaceholderAlignment.middle,
-                ),
-            ])
+            ..setPlaceholderDimensions(slots)
             ..layout(maxWidth: width);
           final h = painter.height;
           painter.dispose();
@@ -552,12 +554,24 @@ class _PageBody extends StatelessWidget {
           if (opening.opensWithBismillah) {
             total += paragraph(
               ayahSpans(page.mushaf.bismillah, page.mushaf),
-              0,
+              const [],
             );
           }
           total += paragraph(
             _spans(block, page.mushaf, fs, null, colors),
-            block.length,
+            [
+              for (final a in block) ...[
+                PlaceholderDimensions(
+                  size: Size.square(fs * 1.25),
+                  alignment: PlaceholderAlignment.middle,
+                ),
+                if (a.sajda)
+                  PlaceholderDimensions(
+                    size: SajdaMark.box(fs),
+                    alignment: PlaceholderAlignment.middle,
+                  ),
+              ],
+            ],
           );
         }
         return total;

@@ -302,6 +302,7 @@ class _Edition {
     final n = meta.numberOf[i];
     var text = texts[i].replaceAll('\ufeff', '').trim();
     if (n == 1 && surah != 1 && surah != 9) text = stripBismillah(text);
+    text = stripSajdaMark(text);
     return Ayah(
       surah: surah,
       number: n,

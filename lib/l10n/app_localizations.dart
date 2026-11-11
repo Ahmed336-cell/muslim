@@ -2022,6 +2022,12 @@ abstract class L10n {
   /// **'May not be accurate'**
   String get identifyInaccurate;
 
+  /// No description provided for @reciteInaccurate.
+  ///
+  /// In en, this message translates to:
+  /// **'Still not accurate'**
+  String get reciteInaccurate;
+
   /// No description provided for @surahCount.
   ///
   /// In en, this message translates to:

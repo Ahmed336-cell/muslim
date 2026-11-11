@@ -406,7 +406,7 @@ class _FeatureGlyph extends StatelessWidget {
           ),
           if (showNew)
             Positioned(top: -8, child: _NewBadge(label: context.l.badgeNew))
-          else if (feature == Feature.identify)
+          else if (feature == Feature.identify || feature == Feature.hifz)
             Positioned(
               top: -8,
               child: _BetaBadge(label: context.l.identifyBeta),

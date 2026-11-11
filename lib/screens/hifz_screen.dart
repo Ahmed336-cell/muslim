@@ -535,6 +535,8 @@ class _AyahListState extends State<_AyahList> {
           mushaf,
           recognizer: _hear(a.number),
           background: background,
+          overlineWord: sajdaOverlineWordIndex(a.surah, a.number, a.text),
+          overlineColor: colors.mark,
         )
       else ...[
         if (shownWords > 0)
@@ -564,6 +566,13 @@ class _AyahListState extends State<_AyahList> {
           ),
         ),
       ),
+      if (a.sajda) ...[
+        const TextSpan(text: '\u00A0'),
+        WidgetSpan(
+          alignment: PlaceholderAlignment.middle,
+          child: SajdaMark(size: fs, color: colors.mark),
+        ),
+      ],
       const TextSpan(text: ' '),
     ];
   }
@@ -755,6 +764,27 @@ typedef _Marks = ({Map<(int, int), WordMark> marks, bool live});
 const _mistakeColor = Color(0xFFD64545);
 const _skippedColor = Color(0xFFE0A030);
 
+class _ReciteBetaMark extends StatelessWidget {
+  const _ReciteBetaMark({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      decoration: BoxDecoration(
+        color: const Color(0xFFB45309),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        label,
+        style: Fonts.body(11, color: Colors.white, weight: FontWeight.w700),
+      ),
+    );
+  }
+}
+
 /// Recite the range from memory; whisper checks it on the device.
 class _ReciteBar extends StatelessWidget {
   const _ReciteBar(this.ayahs);
@@ -875,10 +905,24 @@ class _ReciteBar extends StatelessWidget {
       RecitePhase.idle => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          OutlinedButton.icon(
-            onPressed: () => _begin(context),
-            icon: const Icon(Icons.mic_none_rounded),
-            label: Text(l.reciteCheck),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _begin(context),
+                  icon: const Icon(Icons.mic_none_rounded),
+                  label: Text(l.reciteCheck),
+                ),
+              ),
+              const SizedBox(width: 8),
+              _ReciteBetaMark(label: l.identifyBeta),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            l.reciteInaccurate,
+            textAlign: TextAlign.center,
+            style: Fonts.body(12, color: const Color(0xFFB45309)),
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,

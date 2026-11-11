@@ -1076,6 +1076,9 @@ class L10nAr extends L10n {
   String get identifyInaccurate => 'قد لا تكون النتيجة دقيقة';
 
   @override
+  String get reciteInaccurate => 'ما زال غير دقيق';
+
+  @override
   String surahCount(String n) {
     return '$n سورة';
   }

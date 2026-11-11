@@ -1067,6 +1067,9 @@ class L10nEn extends L10n {
   String get identifyInaccurate => 'May not be accurate';
 
   @override
+  String get reciteInaccurate => 'Still not accurate';
+
+  @override
   String surahCount(String n) {
     return '$n surahs';
   }

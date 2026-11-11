@@ -548,6 +548,7 @@
   "identifyFailed": "Could not identify this recitation.",
   "identifyBeta": "Beta",
   "identifyInaccurate": "May not be accurate",
+  "reciteInaccurate": "Still not accurate",
   "surahCount": "{n} surahs",
   "listenFromHere": "Listen from here",
   "listenPage": "Listen to this page",

@@ -78,6 +78,7 @@ class Ayah {
     final n = m['numberInSurah'] as int;
     var text = (m['text'] as String).replaceAll('\ufeff', '').trim();
     if (n == 1 && surah != 1 && surah != 9) text = stripBismillah(text);
+    text = stripSajdaMark(text);
     return Ayah(
       surah: surah,
       number: n,
@@ -133,6 +134,50 @@ List<(String, String?)> tajweedRuns(String text) {
 
 String stripTajweed(String text) =>
     text.replaceAllMapped(_tajweedMark, (m) => m[2]!);
+
+/// Editions put ۩ at the end of sajda ayahs; the mushaf draws its own mark.
+String stripSajdaMark(String text) =>
+    text.replaceAll('۩', '').replaceAll(RegExp(r' {2,}'), ' ').trim();
+
+final _sajdaLetters = RegExp('[^\u0621-\u064A]');
+
+/// Madinah mushaf: folded letters of the word that gets the sajda overline.
+/// Key is the ayah that carries the line — sometimes before the ۩ ayah
+/// (e.g. النحل 49 overline, mark after 50).
+const sajdaOverlineNeedles = <(int surah, int ayah), String>{
+  (7, 206): 'يسجدون',
+  (13, 15): 'يسجد',
+  (16, 49): 'يسجد',
+  (17, 107): 'سجدا',
+  (19, 58): 'سجدا',
+  (22, 18): 'يسجد',
+  (22, 77): 'وسجدوا',
+  (25, 60): 'سجدوا',
+  (27, 25): 'يسجدوا',
+  (32, 15): 'سجدا',
+  (38, 24): 'راكعا',
+  (41, 37): 'وسجدوا',
+  (53, 62): 'فسجدوا',
+  (84, 21): 'يسجدون',
+  (96, 19): 'وسجد',
+};
+
+/// Bare letters for sajda matching; drop hamzat al-wasl / bare ا so
+/// وَاسْجُدْ and وَٱسْجُدْ both match وسجد.
+String _sajdaFold(String word) =>
+    word.replaceAll(_sajdaLetters, '').replaceAll('ا', '');
+
+/// Word index for the sajda overline, or null when this ayah has none.
+int? sajdaOverlineWordIndex(int surah, int number, String text) {
+  final needle = sajdaOverlineNeedles[(surah, number)];
+  if (needle == null) return null;
+  final want = needle.replaceAll('ا', '');
+  final words = stripSajdaMark(stripTajweed(text)).split(' ');
+  for (var i = 0; i < words.length; i++) {
+    if (_sajdaFold(words[i]).contains(want)) return i;
+  }
+  return null;
+}
 
 /// Most editions prefix ayah 1 of every surah with the bismillah; the
 /// diacritics differ between them, so compare bare letters.
