@@ -26,6 +26,19 @@ const _credits = <_Credit>[
     licence: 'CC BY 3.0',
   ),
   (
+    titleEn: 'Similar verses (mutashabihat)',
+    titleAr: 'الآيات المتشابهة',
+    bodyEn:
+        'Hand-picked pairs from Quran_Mutashabihat_Data by Waqar144 '
+        '(github.com/Waqar144/Quran_Mutashabihat_Data), alongside ayahs '
+        'the app matches by their opening and closing words.',
+    bodyAr:
+        'أزواج مختارة من مشروع Quran_Mutashabihat_Data لـ Waqar144 '
+        '(github.com/Waqar144/Quran_Mutashabihat_Data)، مع آيات يطابقها '
+        'التطبيق ببداياتها ونهاياتها.',
+    licence: 'CC0 1.0',
+  ),
+  (
     titleEn: 'Tafsir and translations',
     titleAr: 'التفسير والترجمات',
     bodyEn: 'alquran.cloud and quran.com (Tafsir Ibn Kathir).',

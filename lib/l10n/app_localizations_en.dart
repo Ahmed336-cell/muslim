@@ -2964,4 +2964,64 @@ class L10nEn extends L10n {
 
   @override
   String get booksCatFiqh => 'Fiqh';
+
+  @override
+  String get mutashabihat => 'Similar verses';
+
+  @override
+  String get mutashabihatSub =>
+      'Mark ayahs that open or close like others; tap one to see them all.';
+
+  @override
+  String get similarStart => 'Beginnings';
+
+  @override
+  String get similarEnd => 'Endings';
+
+  @override
+  String get similarBoth => 'Both';
+
+  @override
+  String get similarInSurah => 'Current surah';
+
+  @override
+  String get similarInChosen => 'Chosen surahs';
+
+  @override
+  String get similarInAll => 'Whole mushaf';
+
+  @override
+  String chooseSurahs(String n) {
+    return 'Choose surahs ($n)';
+  }
+
+  @override
+  String get noSimilar => 'No similar ayahs in the surahs you chose.';
+
+  @override
+  String get similarReview => 'Review similar verses';
+
+  @override
+  String get similarReviewHint =>
+      'Recall the hidden words, then reveal them or recite to check.';
+
+  @override
+  String get similarReveal => 'Reveal';
+
+  @override
+  String similarAlsoIn(String n) {
+    return 'Opens or closes like $n other ayahs';
+  }
+
+  @override
+  String get markTricky => 'I mix these up';
+
+  @override
+  String trickyPairs(String n) {
+    return 'Pairs I mix up ($n)';
+  }
+
+  @override
+  String get noTricky =>
+      'Star the similar ayahs you mix up, and they\'ll gather here for review.';
 }

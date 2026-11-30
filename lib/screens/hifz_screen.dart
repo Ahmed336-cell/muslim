@@ -24,6 +24,7 @@ import '../widgets/quran_text.dart';
 import '../widgets/recite_feedback.dart';
 import '../widgets/shimmer.dart';
 import 'recite_history_screen.dart';
+import 'similar_review_screen.dart';
 
 /// Memorising: repeat an ayah range, hide the text, mark what's learnt.
 class HifzScreen extends StatelessWidget {
@@ -41,6 +42,12 @@ class HifzScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(l.featHifz),
         actions: [
+          IconButton(
+            tooltip: l.similarReview,
+            onPressed: () =>
+                Navigator.push(context, SimilarReviewScreen.route()),
+            icon: const Icon(Icons.compare_arrows_rounded),
+          ),
           IconButton(
             tooltip: l.hifzHistory,
             onPressed: () =>
@@ -525,7 +532,7 @@ class _AyahListState extends State<_AyahList> {
             text: i < words.length - 1 ? '$w ' : w,
             style: switch (marks.marks[(a.number, i)]) {
               WordMark.unreached || null when marks.live => covered,
-              final mark => _markStyle(mark, colors.green),
+              final mark => reciteMarkStyle(mark, colors.green),
             },
             recognizer: _hear(a.number),
           )
@@ -576,21 +583,6 @@ class _AyahListState extends State<_AyahList> {
       const TextSpan(text: ' '),
     ];
   }
-
-  static TextStyle? _markStyle(WordMark? mark, Color correct) => switch (mark) {
-    WordMark.correct => TextStyle(color: correct),
-    WordMark.wrong => TextStyle(
-      color: _mistakeColor,
-      backgroundColor: _mistakeColor.withValues(alpha: .14),
-    ),
-    WordMark.missing => TextStyle(
-      color: Palette.inkSoft,
-      decoration: TextDecoration.underline,
-      decorationStyle: TextDecorationStyle.wavy,
-      decorationColor: _skippedColor,
-    ),
-    WordMark.unreached || null => null,
-  };
 
   Future<void> _options(Ayah a, bool memorized) => showModalBottomSheet<void>(
     context: context,
@@ -680,7 +672,7 @@ class _AyahListState extends State<_AyahList> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _ReciteBar(ayahs),
+              ReciteBar(ayahs),
               const SizedBox(height: 10),
               MushafFrame(
                 child: Column(
@@ -786,8 +778,8 @@ class _ReciteBetaMark extends StatelessWidget {
 }
 
 /// Recite the range from memory; whisper checks it on the device.
-class _ReciteBar extends StatelessWidget {
-  const _ReciteBar(this.ayahs);
+class ReciteBar extends StatelessWidget {
+  const ReciteBar(this.ayahs, {super.key});
 
   final List<Ayah> ayahs;
 
@@ -1015,3 +1007,19 @@ class _Summary extends StatelessWidget {
     );
   }
 }
+
+/// How a recited word is coloured once checked.
+TextStyle? reciteMarkStyle(WordMark? mark, Color correct) => switch (mark) {
+  WordMark.correct => TextStyle(color: correct),
+  WordMark.wrong => TextStyle(
+    color: _mistakeColor,
+    backgroundColor: _mistakeColor.withValues(alpha: .14),
+  ),
+  WordMark.missing => TextStyle(
+    color: Palette.inkSoft,
+    decoration: TextDecoration.underline,
+    decorationStyle: TextDecorationStyle.wavy,
+    decorationColor: _skippedColor,
+  ),
+  WordMark.unreached || null => null,
+};

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:muslim/bloc/quran/hifz_cubit.dart';
 import 'package:muslim/bloc/quran/mushaf_cubit.dart';
 import 'package:muslim/bloc/quran/quran_prefs_cubit.dart';
 import 'package:muslim/bloc/quran/ambient_cubit.dart';
@@ -17,6 +18,7 @@ import 'package:muslim/screens/mushaf_screen.dart';
 import 'package:muslim/services/islamic_api.dart' show ApiException;
 import 'package:muslim/services/mushaf_pages.dart';
 import 'package:muslim/services/quran.dart';
+import 'package:muslim/services/quran_text.dart' show SimilarPart;
 import 'package:muslim/widgets/quran_text.dart';
 
 import 'fake_audio.dart';
@@ -167,6 +169,23 @@ void main() {
       expect(c.state.tafsirFor('en'), TafsirSource.qurtubi);
     });
 
+    test('persists mutashabihat settings', () {
+      QuranPrefsCubit()
+        ..setSimilarOn(true)
+        ..setSimilarPart(SimilarPart.end)
+        ..setSimilarScope(SimilarScope.chosen)
+        ..setSimilarSurahs({2, 3});
+      final r = QuranPrefsCubit().state;
+      expect(r.similarOn, isTrue);
+      expect(r.similarPart, SimilarPart.end);
+      expect(r.similarIn(2, 3, 1), isTrue);
+      expect(r.similarIn(2, 4, 1), isFalse);
+      // Default: the ayah's own surah and the one being memorised.
+      expect(const QuranPrefs().similarIn(2, 2, 1), isTrue);
+      expect(const QuranPrefs().similarIn(2, 18, 18), isTrue);
+      expect(const QuranPrefs().similarIn(2, 3, 1), isFalse);
+    });
+
     test('persists mushaf, style, tafsir and a clamped font size', () {
       QuranPrefsCubit()
         ..setMushaf(Mushaf.tajweed)
@@ -286,6 +305,7 @@ void main() {
           child: MultiBlocProvider(
             providers: [
               BlocProvider(create: (_) => QuranPrefsCubit()),
+              BlocProvider(create: (_) => HifzCubit()),
               BlocProvider(create: (_) => QuranBookmarkCubit()),
               BlocProvider(create: (_) => RecentSurahsCubit()),
               BlocProvider(create: (_) => KhatmahCubit()),

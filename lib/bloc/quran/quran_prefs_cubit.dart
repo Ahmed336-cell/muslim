@@ -2,7 +2,13 @@ import 'package:equatable/equatable.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 
 import '../../services/quran.dart';
+import '../../services/quran_text.dart' show SimilarPart;
 import '../../services/recitation.dart';
+
+/// Where mutashabihat are looked for: the ayah's own surah plus the one
+/// being memorised in Hifz, the surahs picked in [QuranPrefs.similarSurahs],
+/// or the whole mushaf.
+enum SimilarScope { surah, chosen, all }
 
 final class QuranPrefs extends Equatable {
   const QuranPrefs({
@@ -11,6 +17,10 @@ final class QuranPrefs extends Equatable {
     this.tafsir,
     this.fontSize = defaultFontSize,
     this.reciter = AyahReciter.alafasy,
+    this.similarOn = false,
+    this.similarPart = SimilarPart.both,
+    this.similarScope = SimilarScope.surah,
+    this.similarSurahs = const {},
   });
 
   static const defaultFontSize = 26.0;
@@ -31,6 +41,21 @@ final class QuranPrefs extends Equatable {
   /// Voice for ayah-by-ayah listening in the mushaf.
   final AyahReciter reciter;
 
+  /// Mutashabihat are marked on the page and listed on tap. Off by default
+  /// so the mushaf reads clean.
+  final bool similarOn;
+  final SimilarPart similarPart;
+  final SimilarScope similarScope;
+  final Set<int> similarSurahs;
+
+  /// Whether matches in [surah] count for an ayah of [from], while [hifz]
+  /// is the surah being memorised.
+  bool similarIn(int from, int surah, int hifz) => switch (similarScope) {
+    SimilarScope.surah => surah == from || surah == hifz,
+    SimilarScope.chosen => similarSurahs.contains(surah),
+    SimilarScope.all => true,
+  };
+
   TafsirSource tafsirFor(String language) =>
       tafsir ?? TafsirSource.defaultFor(language);
 
@@ -40,16 +65,34 @@ final class QuranPrefs extends Equatable {
     TafsirSource? tafsir,
     double? fontSize,
     AyahReciter? reciter,
+    bool? similarOn,
+    SimilarPart? similarPart,
+    SimilarScope? similarScope,
+    Set<int>? similarSurahs,
   }) => QuranPrefs(
     mushaf: mushaf ?? this.mushaf,
     style: style ?? this.style,
     tafsir: tafsir ?? this.tafsir,
     fontSize: fontSize ?? this.fontSize,
     reciter: reciter ?? this.reciter,
+    similarOn: similarOn ?? this.similarOn,
+    similarPart: similarPart ?? this.similarPart,
+    similarScope: similarScope ?? this.similarScope,
+    similarSurahs: similarSurahs ?? this.similarSurahs,
   );
 
   @override
-  List<Object?> get props => [mushaf, style, tafsir, fontSize, reciter];
+  List<Object?> get props => [
+    mushaf,
+    style,
+    tafsir,
+    fontSize,
+    reciter,
+    similarOn,
+    similarPart,
+    similarScope,
+    similarSurahs,
+  ];
 }
 
 class QuranPrefsCubit extends HydratedCubit<QuranPrefs> {
@@ -69,6 +112,16 @@ class QuranPrefsCubit extends HydratedCubit<QuranPrefs> {
 
   void setReciter(AyahReciter reciter) => emit(state._copy(reciter: reciter));
 
+  void setSimilarOn(bool on) => emit(state._copy(similarOn: on));
+
+  void setSimilarPart(SimilarPart part) => emit(state._copy(similarPart: part));
+
+  void setSimilarScope(SimilarScope scope) =>
+      emit(state._copy(similarScope: scope));
+
+  void setSimilarSurahs(Set<int> surahs) =>
+      emit(state._copy(similarSurahs: surahs));
+
   @override
   QuranPrefs? fromJson(Map<String, dynamic> json) => QuranPrefs(
     mushaf: Mushaf.values.asNameMap()[json['mushaf']] ?? Mushaf.uthmani,
@@ -77,6 +130,16 @@ class QuranPrefsCubit extends HydratedCubit<QuranPrefs> {
     fontSize:
         (json['fontSize'] as num?)?.toDouble() ?? QuranPrefs.defaultFontSize,
     reciter: AyahReciter.byId(json['reciter'] as String?),
+    similarOn: json['similarOn'] as bool? ?? false,
+    similarPart:
+        SimilarPart.values.asNameMap()[json['similarPart']] ?? SimilarPart.both,
+    similarScope:
+        SimilarScope.values.asNameMap()[json['similarScope']] ??
+        SimilarScope.surah,
+    similarSurahs: {
+      for (final s in json['similarSurahs'] as List? ?? const [])
+        if (s is int && s >= 1 && s <= 114) s,
+    },
   );
 
   @override
@@ -86,5 +149,9 @@ class QuranPrefsCubit extends HydratedCubit<QuranPrefs> {
     'tafsir': state.tafsir?.name,
     'fontSize': state.fontSize,
     'reciter': state.reciter.id,
+    'similarOn': state.similarOn,
+    'similarPart': state.similarPart.name,
+    'similarScope': state.similarScope.name,
+    'similarSurahs': state.similarSurahs.toList(),
   };
 }

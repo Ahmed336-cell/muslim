@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sabeelak Film</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@700&family=Fraunces:opsz,wght@9..144,400;9..144,600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Inter:wght@400;500;600&display=block" rel="stylesheet">
+<style>
+:root{
+  --green:#1E4D3A; --deep:#143628; --gold:#C9A050; --brass:#B8893B;
+  --cream:#F6F0E3; --paper:#F3EFE6; --card:#F9F6EF; --ink:#1d2b24; --muted:#6b7a71;
+  --sans:Inter,system-ui,sans-serif; --display:Fraunces,Georgia,serif;
+}
+html[lang=ar]{--sans:"IBM Plex Sans Arabic",Inter,sans-serif;--display:Amiri,serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0b1410;overflow:hidden;font-family:var(--sans);color:var(--ink)}
+#viewport{position:fixed;inset:0}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:#0c1a2a;--dx:1;--cx:1262px}
+#stage[dir=rtl]{--dx:-1;--cx:658px}
+.abs{position:absolute}
+.ar{font-family:Amiri,serif;direction:rtl}
+.serif{font-family:var(--display)}
+
+/* ---------- timeline primitives: every element animates on one clock (seconds from film start) ---------- */
+.a{animation:var(--n,fi) var(--d,.9s) var(--e,cubic-bezier(.22,.8,.24,1)) var(--t,0s) both}
+.a.out{animation:var(--n,fi) var(--d,.9s) var(--e,cubic-bezier(.22,.8,.24,1)) var(--t,0s) both,fo var(--fd,.6s) ease var(--o) forwards}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+@keyframes fo{from{opacity:1}to{opacity:0}}
+@keyframes fu{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+@keyframes fd{from{opacity:0;transform:translateY(-34px)}to{opacity:1;transform:none}}
+@keyframes sl{from{opacity:0;transform:translateX(calc(-50px * var(--dx)))}to{opacity:1;transform:none}}
+@keyframes sr{from{opacity:0;transform:translateX(calc(50px * var(--dx)))}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.5)}65%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@keyframes draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
+@keyframes fillIn{from{fill-opacity:0}to{fill-opacity:1}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes turnIn{from{opacity:0;transform:rotateY(85deg)}to{opacity:1;transform:none}}
+@keyframes turnOut{from{transform:none}to{transform:rotateY(-110deg)}}
+@keyframes flipIn{from{opacity:0;transform:rotateX(-95deg)}to{opacity:1;transform:none}}
+@keyframes pulse{0%{transform:translate(-50%,-50%) scale(.35);opacity:0}15%{opacity:.55}100%{transform:translate(-50%,-50%) scale(1.25);opacity:0}}
+@keyframes bar{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes glow{0%,100%{opacity:.75}50%{opacity:1}}
+@keyframes toCream{to{color:var(--cream)}}
+@keyframes khat{from{stroke-dashoffset:1005}to{stroke-dashoffset:603}}
+@keyframes tilt{0%{transform:rotate(0)}40%{transform:rotate(7deg)}70%{transform:rotate(4deg)}100%{transform:rotate(5deg)}}
+@keyframes drop{from{transform:translateY(-260px);opacity:0}20%{opacity:1}to{transform:none;opacity:1}}
+@keyframes shrink{from{transform:scaleX(.7)}to{transform:scaleX(0)}}
+
+/* ---------- sky ---------- */
+.sky{position:absolute;inset:0}
+#sky0{background:linear-gradient(#08131f,#14283d 70%,#1d3550)}
+#sky1{background:linear-gradient(#1a3150,#3c5878 55%,#8a8fa6);--n:fi;--t:2.6s;--d:2.4s}
+#sky2{background:linear-gradient(#5f86b3,#a8b9cc 45%,#f1c592 85%,#f6d7a8);--n:fi;--t:6.4s;--d:3.4s}
+#sky3{background:linear-gradient(#cfe0e2,#e9ecdf 50%,#f5eedd);--n:fi;--t:14.0s;--d:2.6s}
+#sky4{background:linear-gradient(#55688f,#9b8fa6 45%,#eaa977 85%,#f2c08b);--n:fi;--t:43.6s;--d:3s}
+#sky5{background:linear-gradient(#07111c,#0f2236 65%,#1b3049);--n:fi;--t:47.8s;--d:3s}
+#sun{left:0;top:0;width:150px;height:150px;border-radius:50%;
+  background:radial-gradient(circle,#fff6dc 0 38%,#ffd98f 45%,rgba(255,206,120,.35) 62%,transparent 72%);
+  animation:sunArc 43s linear 5s both}
+@keyframes sunArc{
+  0%{transform:translate(1560px,1120px)}
+  16%{transform:translate(1530px,620px)}
+  50%{transform:translate(900px,140px)}
+  86%{transform:translate(330px,620px)}
+  100%{transform:translate(220px,1120px)}}
+#moon{inset-inline-end:184px;top:110px;width:96px;height:96px;border-radius:50%;box-shadow:-22px 10px 0 0 #f3e6c4;transform:rotate(-20deg);--n:fi;--t:48.2s;--d:2.4s}
+.star{width:3px;height:3px;border-radius:50%;background:#f6efd9;--n:fi;--d:2s}
+
+#ground{left:0;bottom:0;width:1920px;height:300px}
+#stage[dir=rtl] #ground{transform:scaleX(-1)}
+#groundNight{--n:fi;--t:47.8s;--d:3s}
+
+/* ---------- captions ---------- */
+.cap{inset-inline-start:140px;top:150px;width:880px;font-family:var(--display);font-size:76px;line-height:1.08;font-weight:400;letter-spacing:-.01em}
+html[lang=ar] .cap{font-size:84px;line-height:1.3;letter-spacing:0;font-weight:700}
+.cap span{display:inline-block;margin-inline-end:.22em}
+.sub{inset-inline-start:144px;top:330px;font-family:var(--display);font-style:italic;font-size:36px;color:var(--brass)}
+html[lang=ar] .sub{font-style:normal;top:350px;font-size:40px}
+.light{color:var(--cream)}
+.dark{color:var(--green)}
+
+/* ---------- phone ---------- */
+#phoneX{position:absolute;inset-inline-start:748px;top:86px;width:424px;height:894px;animation:moveSide 1.3s cubic-bezier(.6,0,.2,1) 4.6s both}
+@keyframes moveSide{from{transform:none}to{transform:translateX(calc(302px * var(--dx)))}}
+#phoneY{position:absolute;inset:0;animation:rise 1.5s cubic-bezier(.2,.8,.2,1) 2.9s both}
+@keyframes rise{from{transform:translateY(760px)}to{transform:none}}
+#lantern{left:50%;top:50%;width:900px;height:900px;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle,rgba(255,214,140,.38),rgba(255,214,140,.12) 40%,transparent 68%);animation:glow 4s ease-in-out infinite}
+.phone{position:absolute;inset:0;border-radius:58px;background:#101613;padding:12px;
+  box-shadow:0 0 0 2px #2a332e inset,0 40px 80px rgba(0,0,0,.45),0 8px 20px rgba(0,0,0,.3)}
+.screen{position:relative;width:400px;height:870px;border-radius:47px;overflow:hidden;background:var(--paper)}
+.canvas{position:absolute;left:0;top:0;width:540px;height:1174px;transform:scale(.740741);transform-origin:0 0;perspective:1800px}
+.scr{position:absolute;inset:0;background:var(--paper);--n:fi;--d:.45s;--fd:.45s}
+.scr>img.shot{position:absolute;left:0;top:0;width:540px;height:1174px}
+.ring{left:50%;top:50%;width:1000px;height:1000px;border-radius:50%;border:3px solid rgba(201,160,80,.8);animation:pulse 2.4s ease-out infinite}
+
+.hdr{position:absolute;left:0;top:0;right:0;height:170px;padding:84px 34px 0;font-family:var(--display);font-size:42px;color:var(--ink);display:flex;gap:22px;align-items:center}
+.card{background:var(--card);border-radius:28px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 0 0 1px rgba(30,77,58,.08)}
+
+/* side props */
+.prop{color:var(--ink)}
+.glass{background:rgba(249,246,239,.92);border-radius:26px;box-shadow:0 18px 40px rgba(10,30,20,.18);padding:26px 30px}
+.glassD{background:rgba(20,54,40,.82);color:var(--cream);border-radius:26px;box-shadow:0 18px 40px rgba(0,0,0,.25);padding:26px 30px;backdrop-filter:blur(6px)}
+.lbl{font-size:15px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--brass)}
+html[lang=ar] .lbl{letter-spacing:0;font-size:19px}
+.stack{display:inline-grid}
+.stack>*{grid-area:1/1}
+.wave{display:flex;gap:6px;align-items:center;height:70px}
+.wave i{display:block;width:7px;height:100%;border-radius:4px;background:var(--gold);transform-origin:center;animation:bar 1s ease-in-out infinite}
+
+/* widgets */
+.w{left:var(--cx);top:533px;width:0;height:0;animation:wOut 1.4s cubic-bezier(.2,.8,.2,1) var(--t) both,wIn 1.2s cubic-bezier(.6,0,.4,1) var(--o) forwards}
+.wi{position:absolute;left:0;top:0;transform:translate(-50%,-50%)}
+.wc{width:300px;padding:22px 26px;border-radius:28px;background:var(--cream);color:var(--ink);box-shadow:0 20px 50px rgba(0,0,0,.35);animation:bob 4s ease-in-out infinite}
+.wc.g{background:var(--green);color:var(--cream)}
+@keyframes wOut{from{opacity:0;transform:translate(0,0) scale(.25)}to{opacity:1;transform:translate(calc(var(--x) * var(--dx)),var(--y)) scale(1)}}
+@keyframes wIn{from{opacity:1;transform:translate(calc(var(--x) * var(--dx)),var(--y)) scale(1)}to{opacity:0;transform:translate(0,0) scale(.2)}}
+
+/* splash */
+.splash{inset:0;background:var(--green)}
+#splashOpen{animation:fo 1s ease 2.5s forwards}
+#splashClose{animation:splash 1.6s cubic-bezier(.7,0,.3,1) 55.2s both}
+@keyframes splash{from{clip-path:circle(0 at var(--cx) 533px)}to{clip-path:circle(2300px at var(--cx) 533px)}}
+html[lang=ar] #splashClose text{letter-spacing:0 !important}
+.logoAr{font-family:"Aref Ruqaa",Amiri,serif;font-size:220px;fill:var(--cream);stroke:var(--cream);stroke-width:2;stroke-dasharray:var(--len);fill-opacity:0}
+
+/* start screen + controls */
+#start{position:fixed;inset:0;z-index:8;display:grid;place-content:center;justify-items:center;gap:28px;background:radial-gradient(circle at 50% 40%,#24573f,#0f2a1f 70%);color:var(--cream);text-align:center;padding:16px}
+#start[hidden]{display:none}
+#start .t{font:700 clamp(64px,14vw,140px) "Aref Ruqaa",Amiri,serif;line-height:1}
+#start .s{font:400 20px Fraunces,serif;opacity:.8}
+#start .row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+#start button{font:600 18px Inter,sans-serif;padding:14px 28px;border-radius:999px;border:1.5px solid #C9A050;background:transparent;color:var(--cream);cursor:pointer;min-width:170px}
+#start button.arb{font-family:"IBM Plex Sans Arabic",sans-serif;font-size:20px}
+#start button:hover,#start button:focus-visible{background:#C9A050;color:#143628;outline:none}
+#start small{font:400 13px Inter;opacity:.6}
+#ctrl{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(780px,calc(100% - 32px));display:flex;gap:8px;align-items:center;direction:ltr;
+  background:rgba(12,24,18,.78);backdrop-filter:blur(8px);color:#f6f0e3;padding:10px 14px;border-radius:14px;font:500 13px Inter,sans-serif;transition:opacity .4s;z-index:7}
+#ctrl.hide{opacity:0;pointer-events:none}
+#ctrl button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:6px 10px;border-radius:8px;white-space:nowrap}
+#ctrl button:hover,#ctrl button:focus-visible{background:rgba(255,255,255,.12);outline:none}
+#ctrl input{flex:1;min-width:60px;accent-color:#C9A050}
+#time{font-variant-numeric:tabular-nums;min-width:80px;text-align:right}
+#loading{position:fixed;inset:0;display:grid;place-items:center;color:#C9A050;font:500 14px Inter;letter-spacing:.2em;background:#0b1410;z-index:9}
+</style>
+</head>
+<body>
+<div id="loading">LOADING</div>
+<div id="start" hidden>
+  <div class="t">سبيلك</div>
+  <div class="s">Sabeelak · a one-minute film</div>
+  <div class="row">
+    <button data-lang="en">▶ English</button>
+    <button data-lang="ar" class="arb">▶ العربية</button>
+  </div>
+  <small>Sound on · Space to pause · H hides controls</small>
+</div>
+
+<div id="viewport"><div id="stage">
+
+  <!-- ===== SKY ===== -->
+  <div class="sky" id="sky0"></div>
+  <div class="sky a" id="sky1"></div>
+  <div class="sky a" id="sky2"></div>
+  <div class="abs" id="sun"></div>
+  <div class="sky a" id="sky3"></div>
+  <div class="sky a" id="sky4"></div>
+  <div class="sky a" id="sky5"></div>
+  <div class="abs a" id="moon"></div>
+  <div id="stars"></div>
+
+  <!-- ===== GROUND + PATH ===== -->
+  <svg class="abs" id="ground" viewBox="0 0 1920 300" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe5cf"/><stop offset="1" stop-color="#d9c8a6"/></linearGradient>
+      <linearGradient id="gn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2c2a"/><stop offset="1" stop-color="#0d1715"/></linearGradient>
+    </defs>
+    <path d="M0 150 C 420 90, 820 210, 1262 150 S 1760 110, 1920 140 L1920 300 L0 300Z" fill="url(#gp)"/>
+    <path id="groundNight" class="a" d="M0 150 C 420 90, 820 210, 1262 150 S 1760 110, 1920 140 L1920 300 L0 300Z" fill="url(#gn)"/>
+    <path class="a" style="--n:draw;--t:2.3s;--d:1.8s;--len:1500;--e:cubic-bezier(.5,0,.3,1)" stroke-dasharray="1500" d="M-20 172 C 380 110, 760 230, 1262 160" fill="none" stroke="#C9A050" stroke-width="4" stroke-linecap="round"/>
+  </svg>
+
+  <!-- ===== CAPTIONS ===== -->
+  <div class="abs cap light"><span class="a out" style="--n:fu;--t:3.7s;--o:5.4s" data-ar="طريقك.">Your path.</span></div>
+
+  <div class="abs cap light">
+    <span class="a out" style="--n:fu;--t:6.0s;--o:14s" data-ar="مواقيت الصلاة.">Prayer times.</span>
+    <span class="a out" style="--n:fu;--t:8.9s;--o:14s" data-ar="الأذان.">Adhan.</span>
+    <span class="a out" style="--n:fu;--t:11.4s;--o:14s" data-ar="أسبوعك.">Your week.</span>
+  </div>
+
+  <div class="abs cap dark">
+    <span class="a out" style="--n:fu;--t:14.8s;--o:26s" data-ar="اقرأ.">Read.</span>
+    <span class="a out" style="--n:fu;--t:16.2s;--o:26s" data-ar="استمع.">Listen.</span>
+    <span class="a out" style="--n:fu;--t:19.6s;--o:26s" data-ar="احفظ.">Memorise.</span>
+    <span class="a out" style="--n:fu;--t:22.8s;--o:26s" data-ar="اختم.">Finish.</span>
+  </div>
+
+  <div class="abs cap dark">
+    <span class="a out" style="--n:fu;--t:26.4s;--o:40.2s" data-ar="اذكر.">Remember.</span>
+    <span class="a out" style="--n:fu;--t:32.4s;--o:40.2s" data-ar="تعلّم.">Learn.</span>
+    <span class="a out" style="--n:fu;--t:38.4s;--o:40.2s" data-ar="أنفِق.">Give.</span>
+  </div>
+  <div class="abs sub">
+    <div class="stack">
+      <span class="a out" style="--n:sl;--t:26.6s;--o:28.2s" data-ar="أذكار الصباح">Morning adhkar</span>
+      <span class="a out" style="--n:sl;--t:28.4s;--o:30.4s" data-ar="التسبيح">Tasbih</span>
+      <span class="a out" style="--n:sl;--t:30.6s;--o:32.4s" data-ar="الأسماء الحسنى">The 99 Names</span>
+      <span class="a out" style="--n:sl;--t:32.6s;--o:34.4s" data-ar="حديث كل يوم">A hadith a day</span>
+      <span class="a out" style="--n:sl;--t:34.6s;--o:36.4s" data-ar="ركن الأطفال">Kids' corner</span>
+      <span class="a out" style="--n:sl;--t:36.6s;--o:38.4s" data-ar="الوضوء والصلاة خطوة بخطوة">Wudu &amp; salah, step by step</span>
+      <span class="a out" style="--n:sl;--t:38.6s;--o:40.2s" data-ar="الزكاة والصدقة">Zakat &amp; sadaqah</span>
+    </div>
+  </div>
+
+  <div class="abs cap dark" style="animation:toCream 2s ease 44.4s forwards">
+    <span class="a out" style="--n:fu;--t:41.0s;--o:50.4s" data-ar="رمضان.">Ramadan.</span>
+    <span class="a out" style="--n:fu;--t:45.8s;--o:50.4s" data-ar="الجمعة.">Friday.</span>
+    <span class="a out" style="--n:fu;--t:48.3s;--o:50.4s" data-ar="وليلة هادئة.">A gentle night.</span>
+  </div>
+
+  <!-- ===== SIDE PROPS: DAWN ===== -->
+  <div class="abs prop a out" style="inset-inline-start:144px;top:420px;--n:sl;--t:5.9s;--o:11s">
+    <div class="lbl" style="color:#f2d39a" data-ar="الصلاة القادمة">Next prayer</div>
+    <div class="serif" style="font-size:150px;line-height:1.1;color:var(--cream);margin-top:8px"><span data-ar="الفجر">Fajr</span> <span style="font-size:60px;font-family:var(--sans);font-weight:500;color:#f2d39a" data-ar="٥:١٣">5:13</span></div>
+    <div style="margin-top:22px;font:500 64px var(--sans);color:var(--cream);font-variant-numeric:tabular-nums" class="stack">
+      <span class="seq" data-t0="6.2" data-step=".55" data-end="9.1" data-v="in 0:05|in 0:04|in 0:03|in 0:02|in 0:01|in 0:00" data-v-ar="بعد ٠:٠٥|بعد ٠:٠٤|بعد ٠:٠٣|بعد ٠:٠٢|بعد ٠:٠١|بعد ٠:٠٠"></span>
+      <span class="a" style="--t:9.1s;--d:.4s;color:#f2d39a" data-ar="حان وقت الفجر">It's time for Fajr</span>
+    </div>
+  </div>
+
+  <div class="abs prop glass a out" style="inset-inline-start:144px;top:440px;width:620px;--n:fu;--t:11.4s;--o:14s">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <div class="serif" style="font-size:34px" data-ar="هذا الأسبوع">This week</div><div class="lbl" data-ar="٢٨ من ٣٥ صلاة">28 of 35 prayed</div>
+    </div>
+    <div id="week" style="display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-top:22px;text-align:center;font:600 16px var(--sans);color:var(--muted)"></div>
+  </div>
+
+  <div class="abs prop" style="inset-inline-start:1510px;top:240px;width:330px;display:grid;gap:12px" id="times"></div>
+
+  <!-- ===== SIDE PROPS: QURAN ===== -->
+  <div class="abs prop glass a out" style="inset-inline-start:144px;top:440px;width:600px;--n:sl;--t:16.0s;--o:19.4s">
+    <div style="display:flex;gap:18px;align-items:center">
+      <div style="width:64px;height:64px;border-radius:50%;background:var(--green);display:grid;place-items:center;flex:none">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#F6F0E3" stroke-width="2"><path d="M3 14v-2a9 9 0 0118 0v2"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg>
+      </div>
+      <div><div style="font:600 24px var(--sans)" data-ar="مشاري العفاسي">Mishary Alafasy</div><div style="color:var(--muted);font-size:18px;margin-top:4px" data-ar="سورة الفاتحة · ١–٧">Al-Fatihah · 1–7</div></div>
+    </div>
+    <div class="wave" id="wave1" style="margin-top:22px"></div>
+  </div>
+
+  <div class="abs prop glass a out" style="inset-inline-start:1510px;top:250px;width:360px;--n:sr;--t:17.6s;--o:22.2s">
+    <div class="lbl" data-ar="التفسير · ١:١">Tafsir · 1:1</div>
+    <div class="ar" style="font-size:36px;line-height:1.7;margin-top:12px;color:var(--green)">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+    <div class="serif" style="font-size:22px;line-height:1.5;margin-top:10px;color:#3a4a41" data-ar="أبتدئ قراءة القرآن باسم الله مستعينًا به.">In the name of Allah, the Most Merciful, the Most Kind.</div>
+  </div>
+
+  <div class="abs prop glass a out" style="inset-inline-start:144px;top:440px;width:620px;--n:sl;--t:19.8s;--o:22.6s">
+    <div class="stack" style="width:100%">
+      <div class="a out" style="--t:19.8s;--o:21.3s;--fd:.3s;display:flex;gap:20px;align-items:center">
+        <div style="position:relative;width:80px;height:80px;flex:none">
+          <div class="ring" style="position:absolute;width:80px;height:80px;border-color:var(--green);animation-duration:1.4s"></div>
+          <div style="position:absolute;inset:12px;border-radius:50%;background:var(--green);display:grid;place-items:center">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F6F0E3" stroke-width="2.2"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>
+          </div>
+        </div>
+        <div><div style="font:600 26px var(--sans)" data-ar="سمِّع وتحقّق">Recite &amp; check</div><div style="color:var(--muted);font-size:19px;margin-top:4px" data-ar="أستمع… الآيات ٢–٧ مخفية">Listening… ayahs 2–7 hidden</div></div>
+      </div>
+      <div class="a" style="--n:pop;--t:21.3s;display:flex;gap:20px;align-items:center">
+        <div style="width:80px;height:80px;border-radius:50%;background:#dfeee4;display:grid;place-items:center;flex:none">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#1E4D3A" stroke-width="2.6" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+        </div>
+        <div><div style="font:600 26px var(--sans)" data-ar="٦ من ٦ آيات، أحسنت">6 of 6 ayahs, well done</div>
+          <div style="color:var(--muted);font-size:19px;margin-top:4px;display:flex;gap:8px;align-items:center">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
+            <span data-ar="يُتحقَّق على هاتفك، والصوت لا يغادره.">Checked on your phone. Audio never leaves it.</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SIDE PROPS: DAY ===== -->
+  <div class="abs prop glass a out" style="inset-inline-start:1510px;top:300px;width:300px;text-align:center;--n:sr;--t:26.6s;--o:28.2s">
+    <div class="lbl" data-ar="سورة الإخلاص">Al-Ikhlas</div>
+    <div class="stack serif" style="font-size:96px;color:var(--green);margin-top:6px">
+      <span class="seq" data-t0="26.8" data-step=".38" data-end="28.2" data-v="0|1|2|3"></span>
+    </div>
+    <div style="color:var(--muted);font-size:18px" data-ar="من ٣ · اضغط للعدّ">of 3 · tap to count</div>
+  </div>
+
+  <div class="abs prop glass a out" style="inset-inline-start:1510px;top:320px;width:340px;--n:sr;--t:32.8s;--o:34.4s">
+    <div class="lbl" data-ar="الأربعون النووية · ١">Forty Hadith · 1</div>
+    <div class="ar" style="font-size:40px;line-height:1.6;margin-top:10px;color:var(--green)">إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ</div>
+    <div class="serif a" style="--t:33.4s;font-size:24px;line-height:1.4;margin-top:8px" data-ar="متفق عليه">Actions are judged by intentions.</div>
+  </div>
+
+  <div class="abs prop glass a out" style="inset-inline-start:144px;top:440px;width:420px;--n:sl;--t:38.5s;--o:40.2s">
+    <svg width="360" height="300" viewBox="0 0 400 330" style="display:block;margin:auto">
+      <rect x="194" y="70" width="12" height="230" rx="6" fill="#8a6a2a"/>
+      <rect x="120" y="290" width="160" height="20" rx="10" fill="#8a6a2a"/>
+      <g class="a" style="--n:tilt;--t:39.0s;--d:.9s;transform-origin:200px 80px">
+        <rect x="40" y="74" width="320" height="10" rx="5" fill="#B8893B"/>
+        <path d="M60 84 L30 200 H130 L100 84" fill="none" stroke="#B8893B" stroke-width="3"/>
+        <path d="M300 84 L270 200 H370 L340 84" fill="none" stroke="#B8893B" stroke-width="3"/>
+        <path d="M25 200 h110 a55 22 0 0 1 -110 0z" fill="#C9A050"/>
+        <path d="M265 200 h110 a55 22 0 0 1 -110 0z" fill="#C9A050"/>
+        <circle class="a" cx="320" cy="190" r="22" fill="#E6C25B" stroke="#a87d2a" stroke-width="3" style="--n:drop;--t:38.6s;--d:.5s;--e:cubic-bezier(.5,0,.9,.5)"/>
+      </g>
+    </svg>
+    <div style="text-align:center;font:600 22px var(--sans);margin-top:4px" data-ar="الزكاة ٢٫٥٪ من المدّخرات">Zakat · 2.5% of savings</div>
+  </div>
+
+  <div class="abs prop glass a out" style="inset-inline-start:1510px;top:330px;width:340px;--n:sr;--t:39.4s;--o:40.4s;display:flex;gap:18px;align-items:center">
+    <svg width="54" height="54" viewBox="0 0 24 24" class="a" style="--n:pop;--t:39.5s;flex:none"><path d="M12 21s-7-4.6-9.3-9.2C1.1 8.4 3.2 4.5 6.9 4.5c2 0 3.4 1.1 4.1 2.3.7-1.2 2.1-2.3 4.1-2.3 3.7 0 5.8 3.9 4.2 7.3C19 16.4 12 21 12 21z" fill="#B5543C"/></svg>
+    <div><div style="font:600 22px var(--sans)" data-ar="سُجِّلت صدقة">Sadaqah logged</div><div style="color:var(--muted);font-size:17px;margin-top:4px" data-ar="وتبسّمك في وجه أخيك صدقة">Even a smile is charity</div></div>
+  </div>
+
+  <!-- ===== SIDE PROPS: YEAR ===== -->
+  <div class="abs prop" style="inset-inline-start:144px;top:440px;width:540px;height:300px;perspective:1200px">
+    <div class="abs glass a out" style="inset:0;--n:flipIn;--t:40.6s;--o:41.6s;--fd:.2s;transform-origin:top"><div class="lbl" data-ar="١٤٤٨ هـ">1448 AH</div><div class="serif" style="font-size:60px;margin-top:20px" data-ar="جمادى الآخرة">Jumada al-Akhirah</div></div>
+    <div class="abs glass a out" style="inset:0;--n:flipIn;--t:41.3s;--o:42.2s;--fd:.2s;transform-origin:top"><div class="lbl" data-ar="١٤٤٨ هـ">1448 AH</div><div class="serif" style="font-size:60px;margin-top:20px" data-ar="شعبان">Sha'ban</div></div>
+    <div class="abs glassD a out" style="inset:0;--n:flipIn;--t:41.9s;--o:45.6s;transform-origin:top">
+      <div class="lbl" style="color:#e6c47f" data-ar="١٤٤٨ هـ · ٣٠ يومًا">1448 AH · 30 days</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px">
+        <div class="serif" style="font-size:66px" data-ar="شهر الصيام">Ramadan</div><div class="ar" style="font-size:64px;color:#e6c47f">رمضان</div>
+      </div>
+      <div style="font-size:20px;opacity:.8;margin-top:14px" data-ar="السحور ٥:١٣ · الإفطار ٥:٣٩">Suhoor 5:13 · Iftar 5:39</div>
+    </div>
+  </div>
+
+  <div class="abs prop glassD a out" style="inset-inline-start:1510px;top:330px;width:340px;--n:sr;--t:47.0s;--o:48.6s">
+    <div class="lbl" style="color:#e6c47f" data-ar="الجمعة · قبل المغرب">Friday · before Maghrib</div>
+    <div class="serif" style="font-size:28px;line-height:1.4;margin-top:12px" data-ar="آخر ساعة… ساعة إجابة.">The last hour. A time to ask.</div>
+  </div>
+
+  <div class="abs prop glassD a out" style="inset-inline-start:144px;top:440px;width:560px;--n:sl;--t:48.6s;--o:50.6s">
+    <div class="lbl" style="color:#E6C47F" data-ar="يُتلى الآن">Now playing</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+      <div class="serif" style="font-size:44px" data-ar="سورة الملك">Al-Mulk</div><div class="ar" style="font-size:50px;color:#E6C47F">الملك</div>
+    </div>
+    <div class="wave a" id="wave2" style="height:70px;margin-top:14px;--n:fo;--t:49.2s;--d:1.6s"></div>
+    <div style="display:flex;gap:14px;align-items:center;margin-top:16px;opacity:.75">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/></svg>
+      <div style="flex:1;height:6px;border-radius:3px;background:rgba(246,240,227,.2);overflow:hidden"><div class="a" style="height:100%;background:#E6C47F;transform-origin:var(--origin,left);--n:shrink;--t:49.0s;--d:1.8s"></div></div>
+    </div>
+  </div>
+
+  <!-- ===== PHONE ===== -->
+  <div id="phoneX">
+    <div class="abs" id="lantern"></div>
+    <div class="abs a out" style="inset:0;--t:9.0s;--o:12.6s;--d:.4s;--fd:1s">
+      <div class="abs ring"></div><div class="abs ring" style="animation-delay:.8s"></div><div class="abs ring" style="animation-delay:1.6s"></div>
+    </div>
+    <div id="phoneY"><div class="phone"><div class="screen"><div class="canvas">
+
+      <!-- HOME -->
+      <div class="scr a out" style="--t:0s;--o:14.8s">
+        <img class="shot" data-shot="06_home" alt="">
+        <div class="abs card a out" style="inset-inline-start:20px;top:30px;width:500px;padding:22px 24px;display:flex;gap:18px;align-items:center;box-shadow:0 18px 40px rgba(0,0,0,.25);--n:fd;--t:8.9s;--o:11.8s">
+          <div style="width:70px;height:70px;border-radius:18px;background:var(--green);display:grid;place-items:center;flex:none">
+            <svg width="38" height="38" viewBox="0 0 24 24"><path d="M15 3a9 9 0 100 18 7.5 7.5 0 010-18z" fill="#C9A050"/></svg>
+          </div>
+          <div style="flex:1">
+            <div style="display:flex;justify-content:space-between;font-size:20px;color:var(--muted)"><span data-ar="سبيلك">Sabeelak</span><span data-ar="الآن">now</span></div>
+            <div style="font:600 27px var(--sans);margin-top:4px" data-ar="الفجر · ٥:١٣">Fajr · 5:13</div>
+            <div style="font-size:22px;color:#3a4a41;margin-top:2px;display:flex;gap:10px;align-items:center"><span data-ar="الأذان · مكة">Adhan · Makkah</span>
+              <span class="wave" style="height:22px;gap:3px">
+                <i style="width:4px;animation-delay:-.1s"></i><i style="width:4px;animation-delay:-.4s"></i><i style="width:4px;animation-delay:-.7s"></i><i style="width:4px;animation-delay:-.2s"></i><i style="width:4px;animation-delay:-.5s"></i>
+              </span></div>
+          </div>
+        </div>
+        <!-- tap Fajr (circle centre 65,570 in English; logical inset mirrors it for Arabic) -->
+        <div class="abs a out" style="inset-inline-start:25px;top:530px;width:80px;height:80px;border-radius:50%;background:rgba(30,77,58,.25);--n:pop;--t:10.4s;--o:10.9s;--d:.4s"></div>
+        <div class="abs a" style="inset-inline-start:49px;top:554px;width:32px;height:32px;border-radius:50%;background:var(--green);display:grid;place-items:center;--n:pop;--t:10.6s">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+        </div>
+      </div>
+
+      <!-- MUSHAF (page is identical in both languages, so overlays use physical left) -->
+      <div class="scr a out" style="--t:14.9s;--o:22.6s">
+        <img class="shot" data-shot="15_mushaf" alt="">
+        <div class="abs a out" style="left:296px;width:240px;top:396px;height:68px;border-radius:14px;background:#efd9a0;mix-blend-mode:multiply;--t:17.0s;--o:22.3s;--d:.6s"></div>
+        <div id="hide"></div>
+      </div>
+      <div class="scr" style="background:var(--green);transform-origin:left center;backface-visibility:hidden;animation:turnIn .8s cubic-bezier(.3,.7,.3,1) 14.0s both,turnOut 1s cubic-bezier(.6,0,.4,1) 15.1s forwards,fo .1s linear 16.1s forwards">
+        <div class="abs" style="inset:60px;border:3px solid #C9A050;border-radius:26px"></div>
+        <div class="abs" style="inset:78px;border:1px solid rgba(201,160,80,.5);border-radius:18px"></div>
+        <div class="ar abs" style="left:0;right:0;top:400px;text-align:center;font-size:96px;color:#e6c47f;line-height:1.4">القرآن الكريم</div>
+        <div class="serif abs" style="left:0;right:0;top:600px;text-align:center;font-size:36px;color:var(--cream);opacity:.85" data-ar="المصحف الشريف">The Noble Quran</div>
+      </div>
+
+      <!-- KHATMAH -->
+      <div class="scr a out" style="--t:22.4s;--o:26.2s">
+        <div class="hdr" data-ar="الختمة">Khatmah</div>
+        <svg class="abs" style="left:70px;top:220px" width="400" height="400" viewBox="0 0 400 400">
+          <circle cx="200" cy="200" r="160" fill="none" stroke="#e3dccd" stroke-width="26"/>
+          <circle class="a" cx="200" cy="200" r="160" fill="none" stroke="#C9A050" stroke-width="26" stroke-linecap="round"
+            transform="rotate(-90 200 200)" stroke-dasharray="1005" style="--n:khat;--t:22.8s;--d:1.8s;--e:cubic-bezier(.4,0,.2,1)"/>
+        </svg>
+        <div class="abs" style="left:70px;top:220px;width:400px;height:400px;display:grid;place-content:center;text-align:center">
+          <div class="serif" style="font-size:92px;color:var(--green);line-height:1.1" data-ar="اليوم ١٢">Day 12</div>
+          <div style="font-size:26px;color:var(--muted);margin-top:8px" data-ar="من ٣٠">of 30</div>
+        </div>
+        <div class="abs card" style="left:34px;right:34px;top:690px;padding:30px">
+          <div class="lbl" data-ar="ورد اليوم">Today</div>
+          <div class="serif" style="font-size:36px;margin-top:10px" data-ar="الجزء ١٢ · سورة هود">Juz 12 · Hud</div>
+          <div style="color:var(--muted);font-size:22px;margin-top:6px" data-ar="٢٠ صفحة · نحو ٢٥ دقيقة">20 pages · about 25 minutes</div>
+          <div style="height:12px;border-radius:6px;background:#e3dccd;margin-top:24px;overflow:hidden"><div class="a" style="height:100%;width:40%;background:var(--green);transform-origin:var(--origin,left);--n:grow;--t:23.6s;--d:1.6s"></div></div>
+        </div>
+      </div>
+
+      <!-- MORNING ADHKAR -->
+      <div class="scr a out" style="--t:26.0s;--o:28.4s"><img class="shot" data-shot="24_azkar_morning" alt=""></div>
+
+      <!-- TASBIH: count over the bead ring centre (270,500) -->
+      <div class="scr a out" style="--t:28.2s;--o:30.6s">
+        <img class="shot" data-shot="10_tasbih" alt="">
+        <div class="abs" style="left:195px;top:425px;width:150px;height:150px;border-radius:50%;background:#FBF7EE;display:grid;place-content:center;text-align:center">
+          <div class="stack serif" style="display:grid;justify-content:center;font-size:72px;line-height:1;color:var(--ink)">
+            <span class="seq" data-t0="28.3" data-step=".22" data-end="28.96" data-v="30|31|32"></span>
+            <span class="a out" style="--t:28.96s;--o:29.5s;--d:.12s;--fd:.08s" data-ar="٣٣">33</span>
+            <span class="a out" style="--t:29.6s;--o:30.12s;--d:.12s;--fd:.08s" data-ar="٣٣">33</span>
+            <span class="a" style="--n:pop;--t:30.2s;--d:.4s" data-ar="٣٤">34</span>
+          </div>
+          <div style="font-size:20px;color:var(--muted);margin-top:4px" class="stack"><span class="a out" style="--t:0s;--o:30.2s;--fd:.1s" data-ar="/ ٣٣">/ 33</span><span class="a" style="--t:30.2s;--d:.2s" data-ar="/ ٣٤">/ 34</span></div>
+        </div>
+        <div class="abs" style="left:32px;width:476px;top:770px;height:180px;border-radius:24px;background:#FBF8F1;display:grid;place-content:center;text-align:center">
+          <div class="stack ar" style="display:grid;justify-content:center;font-size:52px;color:var(--green)">
+            <span class="a out" style="--t:28.2s;--o:29.5s;--d:.2s;--fd:.1s">سُبْحَانَ اللَّه</span>
+            <span class="a out" style="--t:29.6s;--o:30.12s;--d:.2s;--fd:.1s">الْحَمْدُ لِلَّه</span>
+            <span class="a" style="--t:30.2s;--d:.2s">اللَّهُ أَكْبَر</span>
+          </div>
+          <div class="stack serif" style="display:grid;justify-content:center;font-style:italic;font-size:26px;color:var(--muted)">
+            <span class="a out" style="--t:28.2s;--o:29.5s;--d:.2s;--fd:.1s" data-ar="ثلاثًا وثلاثين">Subhan Allah</span>
+            <span class="a out" style="--t:29.6s;--o:30.12s;--d:.2s;--fd:.1s" data-ar="ثلاثًا وثلاثين">Alhamdulillah</span>
+            <span class="a" style="--t:30.2s;--d:.2s" data-ar="أربعًا وثلاثين">Allahu Akbar</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="scr a out" style="--t:30.4s;--o:32.6s"><img class="shot" data-shot="40_names" alt=""></div>
+      <div class="scr a out" style="--t:32.4s;--o:34.6s"><img class="shot" data-shot="26_hadith" alt=""></div>
+
+      <!-- KIDS: star card at y 185–280 -->
+      <div class="scr a out" style="--t:34.4s;--o:36.6s">
+        <img class="shot" data-shot="31_kids" alt="">
+        <div class="abs a" style="inset-inline-start:112px;top:186px;width:400px;height:92px;background:#EFE4CE;--t:35.3s;--d:.3s">
+          <div style="font:600 30px var(--display);margin-top:6px" data-ar="نجمة واحدة">1 star</div>
+          <div style="font-size:18px;color:#7a6a50;margin-top:2px" data-ar="حفظت سورة الإخلاص. أحسنت!">Al-Ikhlas learnt. Well done!</div>
+        </div>
+        <svg class="abs a" style="inset-inline-start:28px;top:186px;--n:pop;--t:35.1s;--d:.7s" width="90" height="90" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" fill="#E0A23A" stroke="#fff6dc" stroke-width=".8"/></svg>
+      </div>
+
+      <div class="scr a out" style="--t:36.4s;--o:37.6s"><img class="shot" data-shot="35_wudu" alt=""></div>
+      <div class="scr a out" style="--t:37.4s;--o:38.6s"><img class="shot" data-shot="36_salah" alt=""></div>
+      <div class="scr a out" style="--t:38.4s;--o:39.6s"><img class="shot" data-shot="41_zakat" alt=""></div>
+      <div class="scr a out" style="--t:39.4s;--o:40.6s"><img class="shot" data-shot="42_sadaqah" alt=""></div>
+
+      <div class="scr" style="transform-origin:top center;animation:flipIn .9s cubic-bezier(.3,.7,.3,1) 40.2s both,fo .45s ease 43.2s forwards">
+        <img class="shot" data-shot="51_calendar" alt="">
+      </div>
+      <div class="scr a out" style="--t:43.0s;--o:45.9s"><img class="shot" data-shot="53_ramadan" alt=""></div>
+      <div class="scr a out" style="--t:45.7s;--o:48.3s"><img class="shot" data-shot="54_friday" alt=""></div>
+      <div class="scr a out" style="--t:48.1s;--o:51.2s"><img class="shot" data-shot="23_sleep" alt=""></div>
+      <div class="scr a" style="--t:51s"><img class="shot" data-shot="06_home" alt=""></div>
+
+    </div></div></div></div>
+  </div>
+
+  <!-- ===== WIDGETS ===== -->
+  <div class="abs w" style="--x:-760px;--y:-300px;--t:51.3s;--o:54.2s"><div class="wi"><div class="wc g">
+    <div class="lbl" style="color:#E6C47F" data-ar="الصلاة القادمة">Next prayer</div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:6px"><span class="serif" style="font-size:40px" data-ar="الفجر">Fajr</span><span style="font:500 28px var(--sans)" data-ar="٥:١٣">5:13</span></div><div style="font-size:16px;opacity:.75" data-ar="بعد ٧ س ١٢ د">in 7h 12m</div>
+  </div></div></div>
+  <div class="abs w" style="--x:-760px;--y:-40px;--t:51.5s;--o:54.3s"><div class="wi"><div class="wc" style="animation-delay:-1s">
+    <div class="lbl" data-ar="آية">Verse</div><div class="ar" style="font-size:32px;color:var(--green);margin-top:4px">إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا</div><div class="serif" style="font-size:18px" data-ar="سورة الشرح · ٦">With hardship comes ease.</div>
+  </div></div></div>
+  <div class="abs w" style="--x:-760px;--y:220px;--t:51.7s;--o:54.4s"><div class="wi"><div class="wc" style="animation-delay:-2s">
+    <div class="lbl" data-ar="دعاء">Dua</div><div class="ar" style="font-size:32px;color:var(--green);margin-top:4px">رَبِّ زِدْنِي عِلْمًا</div><div class="serif" style="font-size:18px" data-ar="سورة طه · ١١٤">My Lord, increase me in knowledge.</div>
+  </div></div></div>
+  <div class="abs w" style="--x:420px;--y:-300px;--t:51.4s;--o:54.25s"><div class="wi"><div class="wc" style="animation-delay:-1.5s">
+    <div class="lbl" data-ar="من أسماء الله">A Name</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><span class="serif" style="font-size:30px" data-ar="السلام">As-Salām</span><span class="ar" style="font-size:36px;color:var(--green)">ٱلسَّلَامُ</span></div><div style="font-size:16px;color:var(--muted)" data-ar="السالم من كل نقص">The Source of Peace</div>
+  </div></div></div>
+  <div class="abs w" style="--x:420px;--y:-40px;--t:51.6s;--o:54.35s"><div class="wi"><div class="wc g" style="animation-delay:-2.5s">
+    <div class="lbl" style="color:#E6C47F" data-ar="اليوم">Today</div><div class="serif" style="font-size:30px;margin-top:6px" data-ar="٦ جمادى الآخرة">6 Jumada al-Akhirah</div><div style="font-size:16px;opacity:.75" data-ar="١٤٤٨ هـ · الإثنين ١٦ نوفمبر">1448 AH · Mon 16 Nov</div>
+  </div></div></div>
+  <div class="abs w" style="--x:420px;--y:220px;--t:51.8s;--o:54.45s"><div class="wi"><div class="wc" style="animation-delay:-.5s;display:flex;justify-content:space-between;align-items:center">
+    <div><div class="lbl" data-ar="التسبيح">Tasbih</div><div class="ar" style="font-size:30px;color:var(--green);margin-top:4px">سُبْحَانَ اللَّه</div></div><div class="serif" style="font-size:52px;color:var(--brass)" data-ar="٣٣">33</div>
+  </div></div></div>
+
+  <!-- ===== OPEN SPLASH ===== -->
+  <div class="abs splash" id="splashOpen">
+    <svg class="abs" style="inset:0" width="1920" height="1080" viewBox="0 0 1920 1080">
+      <text class="logoAr" x="960" y="520" text-anchor="middle" direction="rtl" style="--len:2600;animation:draw 1.6s cubic-bezier(.4,0,.2,1) .2s both,fillIn .7s ease 1.3s both">سبيلك</text>
+      <text x="960" y="620" text-anchor="middle" class="a" style="--t:1.2s;font:400 54px Fraunces,serif;fill:#F6F0E3;letter-spacing:.08em">Sabeelak</text>
+      <path class="a" d="M760 700 H1160" stroke="#C9A050" stroke-width="3" stroke-linecap="round" stroke-dasharray="400" style="--n:draw;--len:400;--t:1.5s;--d:.9s"/>
+    </svg>
+  </div>
+
+  <!-- ===== CLOSE SPLASH ===== -->
+  <div class="abs splash" id="splashClose">
+    <svg class="abs" style="inset:0" width="1920" height="1080" viewBox="0 0 1920 1080">
+      <circle class="a" cx="960" cy="430" r="250" fill="none" stroke="#C9A050" stroke-width="3" stroke-dasharray="1571" transform="rotate(90 960 430)"
+        style="--n:draw;--len:1571;--t:56.2s;--d:2s;--e:cubic-bezier(.5,0,.3,1)"/>
+      <text class="logoAr" x="960" y="470" text-anchor="middle" direction="rtl" style="font-size:190px;--len:2400;animation:draw 1.5s cubic-bezier(.4,0,.2,1) 56.4s both,fillIn .7s ease 57.4s both">سبيلك</text>
+      <text x="960" y="560" text-anchor="middle" class="a" style="--t:57.4s;font:400 44px Fraunces,serif;fill:#F6F0E3;letter-spacing:.08em">Sabeelak</text>
+      <text x="960" y="790" text-anchor="middle" class="a" style="--n:fu;--t:57.9s;font-family:var(--display);font-size:50px;fill:#F6F0E3" data-ar="الصلاة، والقرآن، واليوم بينهما.">Prayer, Quran, and the day between them.</text>
+      <text x="960" y="860" text-anchor="middle" class="a" style="--t:58.5s;font-family:var(--sans);font-weight:600;font-size:22px;fill:#C9A050;letter-spacing:.24em" data-ar="عربي · إنجليزي · بلا إنترنت">ARABIC · ENGLISH · OFFLINE</text>
+    </svg>
+  </div>
+
+</div></div>
+
+<div id="ctrl" role="group" aria-label="Playback">
+  <button id="play" aria-label="Play">▶</button>
+  <button id="restart" aria-label="Restart">↺</button>
+  <input id="seek" type="range" min="0" max="60" step="0.01" value="0" aria-label="Seek">
+  <span id="time">0:00 / 1:00</span>
+  <button id="langBtn" aria-label="Switch language">العربية</button>
+  <button id="soundBtn" aria-label="Mute">🔊</button>
+  <button id="hideBtn" title="Hide controls (H)">Hide</button>
+</div>
+
+<script>
+const D = 60;
+const $ = s => document.querySelector(s);
+const el = (tag, css, html) => { const e = document.createElement(tag); if (css) e.style.cssText = css; if (html != null) e.innerHTML = html; return e; };
+const arDigits = s => s.replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+
+/* ---------- generated parts (built before animations are collected) ---------- */
+document.querySelectorAll('.seq').forEach(s => {
+  const vals = s.dataset.v.split('|'), ar = (s.dataset.vAr || arDigits(s.dataset.v)).split('|');
+  const t0 = +s.dataset.t0, st = +s.dataset.step, end = +s.dataset.end;
+  const box = el('span'); box.className = 'stack';
+  vals.forEach((v, i) => {
+    const sp = el('span', `--t:${t0 + i * st}s;--o:${i === vals.length - 1 ? end : t0 + (i + 1) * st}s;--d:.12s;--fd:.08s`, v);
+    sp.className = 'a out'; sp.dataset.ar = ar[i]; box.append(sp);
+  });
+  s.replaceWith(box);
+});
+
+for (let i = 0; i < 46; i++) {
+  const s = el('div', `left:${(i * 397) % 1920}px;top:${(i * 211) % 560}px;--t:${48.4 + (i % 9) * .15}s;opacity:${.4 + (i % 5) * .12}`);
+  s.className = 'abs star a'; $('#stars').append(s);
+}
+
+[['Fajr','الفجر','5:13'],['Sunrise','الشروق','6:32'],['Dhuhr','الظهر','12:05'],['Asr','العصر','3:16'],['Maghrib','المغرب','5:39'],['Isha','العشاء','7:09']].forEach(([n, a, tm], i) => {
+  const r = el('div', `--n:sr;--t:${6.6 + i * .22}s;--o:14s;display:flex;justify-content:space-between;padding:16px 24px;border-radius:18px;font:500 24px var(--sans);` +
+    (i === 0 ? 'background:#F6F0E3;color:#1E4D3A;box-shadow:0 10px 30px rgba(0,0,0,.25)' : 'background:rgba(20,54,40,.62);color:#F6F0E3;backdrop-filter:blur(4px)'));
+  r.className = 'a out';
+  const nm = el('span', '', n); nm.dataset.ar = a;
+  const tt = el('span', 'font-variant-numeric:tabular-nums', tm); tt.dataset.ar = arDigits(tm);
+  r.append(nm, tt); $('#times').append(r);
+});
+
+const missed = new Set(['1-3', '2-4', '4-1', '6-1', '6-2', '6-3', '6-4']);
+[['S','ح'],['M','ن'],['T','ث'],['W','ر'],['T','خ'],['F','ج'],['S','س']].forEach(([d, a], c) => {
+  const col = el('div', 'display:grid;gap:8px;justify-items:center');
+  const lab = el('div', '', d); lab.dataset.ar = a; col.append(lab);
+  for (let p = 0; p < 5; p++) {
+    const dot = el('div', 'position:relative;width:30px;height:30px;border-radius:50%;border:2px solid #d8cfbd');
+    if (!missed.has(`${c}-${p}`)) {
+      const f = el('div', `position:absolute;inset:-2px;border-radius:50%;background:${c === 6 ? '#C9A050' : '#1E4D3A'};--n:pop;--d:.35s;--t:${c === 6 ? 13.1 : 11.7 + c * .2 + p * .05}s`);
+      f.className = 'a'; dot.append(f);
+    }
+    col.append(dot);
+  }
+  $('#week').append(col);
+});
+
+['#wave1', '#wave2'].forEach(w => { for (let i = 0; i < 30; i++) $(w).append(el('i', `animation-delay:${-((i * 0.37) % 1)}s;animation-duration:${.7 + (i % 4) * .15}s`)); });
+
+// mushaf "hide words": cover lines 2–6, wiping in right-to-left (the Quran page is RTL in both languages)
+[520, 620, 720, 820, 915].forEach((cy, i) => {
+  const b = el('div', `position:absolute;left:8px;width:524px;top:${cy - 44}px;height:88px;border-radius:12px;background:#E9E3D6;transform-origin:right;--n:grow;--d:.5s;--t:${19.5 + i * .12}s;--o:21.5s`);
+  b.className = 'a out'; $('#hide').append(b);
+});
+
+/* ---------- language ---------- */
+let lang = 'en';
+function setLang(l) {
+  lang = l;
+  document.documentElement.lang = l;
+  $('#stage').dir = l === 'ar' ? 'rtl' : 'ltr';
+  $('#stage').style.setProperty('--origin', l === 'ar' ? 'right' : 'left');
+  document.querySelectorAll('[data-ar]').forEach(e => {
+    if (e.dataset.en == null) e.dataset.en = e.textContent;
+    e.textContent = l === 'ar' ? e.dataset.ar : e.dataset.en;
+  });
+  document.querySelectorAll('img[data-shot]').forEach(i => i.src = `shots/${l}/${i.dataset.shot}.jpg`);
+  $('#langBtn').textContent = l === 'ar' ? 'English' : 'العربية';
+  if (typeof setClipLang === 'function') setClipLang(l);
+}
+
+/* ---------- sound: UI clicks (Web Audio) + voice and recitation clips, all on the film clock ---------- */
+let ac = null, out, nb = null, muted = false;
+function initAudio() {
+  if (ac) return;
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  out = ac.createGain(); out.gain.value = .9; out.connect(ac.destination);
+  const b = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  nb = b;
+}
+function tone(f, at, { type = 'sine', peak = .2, dcy = .05, glide } = {}) {
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, at);
+  if (glide) o.frequency.exponentialRampToValueAtTime(glide, at + dcy);
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(peak, at + .003); g.gain.exponentialRampToValueAtTime(.0001, at + dcy);
+  o.connect(g); g.connect(out); o.start(at); o.stop(at + dcy + .02);
+}
+function noise(at, { dur = .1, f0 = 3000, f1 = 2000, q = 1, peak = .1 } = {}) {
+  const s = ac.createBufferSource(); s.buffer = nb;
+  const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = q; bp.frequency.setValueAtTime(f0, at); bp.frequency.exponentialRampToValueAtTime(f1, at + dur);
+  const g = ac.createGain(); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(peak, at + dur * .3); g.gain.linearRampToValueAtTime(0, at + dur);
+  s.connect(bp); bp.connect(g); g.connect(out); s.start(at, Math.random() * .5); s.stop(at + dur + .02);
+}
+const SFX = {
+  tap: at => tone(900, at, { peak: .1, dcy: .05, glide: 500 }),
+  tick: at => tone(1800, at, { type: 'square', peak: .025, dcy: .025 }),
+  bead: at => { tone(1250, at, { type: 'triangle', peak: .12, dcy: .06, glide: 820 }); noise(at, { dur: .03, peak: .05 }); },
+  page: at => noise(at, { dur: .3, f0: 2500, f1: 900, q: .7, peak: .1 }),
+};
+// [film time, click] — each sits on the animation it accompanies
+const CUES = [
+  ...[6.2, 6.75, 7.3, 7.85, 8.4, 8.95].map(t => [t, 'tick']),
+  [8.9, 'tap'], [10.4, 'tap'],
+  [14.0, 'page'], [15.1, 'page'],
+  ...[0, 1, 2, 3, 4].map(i => [19.5 + i * .12, 'tick']), [19.8, 'tap'], [21.3, 'tap'],
+  ...[26.0, 28.2, 30.4, 32.4, 34.4, 36.4, 37.4, 38.4, 39.4, 43.0, 45.7, 48.1].map(t => [t, 'tap']),
+  ...[26.8, 27.18, 27.56, 27.94].map(t => [t, 'tap']),
+  ...[28.3, 28.52, 28.74, 28.96, 29.6, 30.2].map(t => [t, 'bead']),
+  [35.1, 'tap'], [39.1, 'tick'], [39.5, 'tap'],
+  [40.2, 'page'], [40.6, 'page'], [41.3, 'page'], [41.9, 'page'],
+  ...[51.3, 51.4, 51.5, 51.6, 51.7, 51.8].map(t => [t, 'tick']),
+];
+// voice lines (per language) and recitation, from audio/; vol lets recitation sit a little under the voice
+const CLIPS = [
+  { t: 0.6, vo: 1 }, { t: 5.6, vo: 2 },
+  { t: 8.9, src: 'audio/adhan.m4a', vol: .45 },              // Alafasy's adhan, the opening takbir
+  { t: 14.2, vo: 3 },
+  { t: 17.0, src: 'audio/fatihah_1.m4a', vol: .9 },         // Alafasy, Al-Fatihah 1:1
+  { t: 23.1, vo: 4 }, { t: 26.6, vo: 5 }, { t: 41.0, vo: 6 },
+  { t: 48.6, src: 'audio/mulk_1.m4a', vol: 1 },           // Alafasy, Al-Mulk 67:1, fading to silence
+  { t: 52.6, vo: 7 }, { t: 57.5, vo: 8 },
+].map(c => { const el = new Audio(); el.preload = 'auto'; el.volume = c.vol || 1; if (c.src) el.src = c.src; return { ...c, el }; });
+function setClipLang(l) { for (const c of CLIPS) if (c.vo) { c.el.pause(); c.el.src = `audio/${l}/vo${c.vo}.m4a`; } }
+function syncClips() {
+  for (const c of CLIPS) {
+    const dur = c.el.duration || 0, want = t - c.t;
+    if (playing && !muted && want >= 0 && want < dur - .05) {
+      if (c.el.paused) { c.el.currentTime = want; c.el.play().catch(() => {}); }
+    } else if (!c.el.paused) c.el.pause();
+  }
+}
+
+/* ---------- one clock drives every CSS animation and sound ---------- */
+let anims = [], t = 0, playing = false, last = null;
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+function seek(s) {
+  t = Math.max(0, Math.min(D, s));
+  for (const a of anims) a.currentTime = t * 1000;
+  $('#seek').value = t; $('#time').textContent = `${fmt(t)} / ${fmt(D)}`;
+}
+// a user seek restarts any clip from the new position on the next frame
+function jump(s) { seek(s); for (const c of CLIPS) c.el.pause(); }
+function playCues(from, to) {
+  if (!ac || muted || ac.state !== 'running') return;
+  const now = ac.currentTime + .02;
+  for (const [ct, name] of CUES) if (ct > from && ct <= to) SFX[name](now + (ct - to));
+}
+function setPlaying(p) {
+  if (p && t >= D) jump(0);
+  playing = p; $('#play').textContent = p ? '❚❚' : '▶'; $('#play').setAttribute('aria-label', p ? 'Pause' : 'Play');
+  if (ac && p) ac.resume();
+  syncClips();
+}
+function tick(now) {
+  if (playing && last != null) {
+    const prev = t; seek(t + Math.min(.1, (now - last) / 1000));
+    playCues(prev, t);
+    if (t >= D) setPlaying(false);
+  }
+  syncClips();
+  last = now; requestAnimationFrame(tick);
+}
+function setMuted(m) { muted = m; $('#soundBtn').textContent = m ? '🔇' : '🔊'; $('#soundBtn').setAttribute('aria-label', m ? 'Unmute' : 'Mute'); }
+
+$('#play').onclick = () => { initAudio(); setPlaying(!playing); };
+$('#restart').onclick = () => { initAudio(); jump(0); setPlaying(true); };
+$('#seek').oninput = e => jump(+e.target.value);
+$('#langBtn').onclick = () => setLang(lang === 'ar' ? 'en' : 'ar');
+$('#soundBtn').onclick = () => { initAudio(); ac.resume(); setMuted(!muted); };
+$('#hideBtn').onclick = () => $('#ctrl').classList.add('hide');
+addEventListener('keydown', e => {
+  if (!$('#start').hidden) return;
+  if (e.key === ' ') { e.preventDefault(); initAudio(); setPlaying(!playing); }
+  else if (e.key.toLowerCase() === 'h') $('#ctrl').classList.toggle('hide');
+  else if (e.key === 'ArrowRight') jump(t + 2);
+  else if (e.key === 'ArrowLeft') jump(t - 2);
+});
+document.querySelectorAll('#start button').forEach(b => b.onclick = () => {
+  setLang(b.dataset.lang); initAudio(); $('#start').hidden = true; seek(0); setPlaying(true);
+});
+
+function fit() {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  $('#stage').style.transform = `scale(${s}) translate(-50%,-50%)`;
+}
+addEventListener('resize', fit); fit();
+
+// ?lang=ar picks the language; ?t=12 opens at that second (skips the start screen, silent until you press play); ?paused; ?clean hides controls
+const q = new URLSearchParams(location.search);
+setLang(q.get('lang') === 'ar' ? 'ar' : 'en');
+const imgs = [...document.images].map(i => i.decode().catch(() => {}));
+Promise.all([document.fonts.ready, ...imgs]).then(() => {
+  anims = document.getAnimations();
+  anims.forEach(a => a.pause());
+  if (q.has('clean')) $('#ctrl').classList.add('hide');
+  if (q.has('t')) { seek(+q.get('t')); setPlaying(!q.has('paused')); }
+  else { seek(0); $('#start').hidden = false; }
+  $('#loading').remove();
+  requestAnimationFrame(tick);
+});
+</script>
+</body>
+</html>

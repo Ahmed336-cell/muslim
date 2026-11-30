@@ -53,16 +53,16 @@ class TafsirCubit extends Cubit<TafsirState> {
     if (state.isLast) return;
     final s = state.surah;
     state.ayah < surahs[s - 1].ayahs
-        ? _goTo(s, state.ayah + 1, state.source)
-        : _goTo(s + 1, 1, state.source);
+        ? goTo(s, state.ayah + 1, state.source)
+        : goTo(s + 1, 1, state.source);
   }
 
   void previous() {
     if (state.isFirst) return;
     final s = state.surah;
     state.ayah > 1
-        ? _goTo(s, state.ayah - 1, state.source)
-        : _goTo(s - 1, surahs[s - 2].ayahs, state.source);
+        ? goTo(s, state.ayah - 1, state.source)
+        : goTo(s - 1, surahs[s - 2].ayahs, state.source);
   }
 
   void setSource(TafsirSource source) {
@@ -80,8 +80,8 @@ class TafsirCubit extends Cubit<TafsirState> {
 
   void retry() => setSource(state.source);
 
-  void _goTo(int surah, int ayah, TafsirSource source) {
-    emit(TafsirState(surah: surah, ayah: ayah, source: source));
+  void goTo(int surah, int ayah, [TafsirSource? source]) {
+    emit(TafsirState(surah: surah, ayah: ayah, source: source ?? state.source));
     _load();
   }
 

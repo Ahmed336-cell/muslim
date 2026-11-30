@@ -537,8 +537,12 @@
   "identifyCrossing": "{fromSurah} {fromAyah} – {toSurah} {toAyah}",
   "@identifyPlace": {
     "placeholders": {
-      "surah": {"type": "String"},
-      "ayah": {"type": "String"}
+      "surah": {
+        "type": "String"
+      },
+      "ayah": {
+        "type": "String"
+      }
     }
   },
   "identifyDownloading": "Downloading the voice model…",
@@ -1711,5 +1715,43 @@
   "booksCatHadith": "Hadith",
   "booksCatSeerah": "Seerah",
   "booksCatAdhkar": "Adhkar",
-  "booksCatFiqh": "Fiqh"
+  "booksCatFiqh": "Fiqh",
+  "mutashabihat": "Similar verses",
+  "mutashabihatSub": "Mark ayahs that open or close like others; tap one to see them all.",
+  "similarStart": "Beginnings",
+  "similarEnd": "Endings",
+  "similarBoth": "Both",
+  "similarInSurah": "Current surah",
+  "similarInChosen": "Chosen surahs",
+  "similarInAll": "Whole mushaf",
+  "chooseSurahs": "Choose surahs ({n})",
+  "noSimilar": "No similar ayahs in the surahs you chose.",
+  "@chooseSurahs": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "similarReview": "Review similar verses",
+  "similarReviewHint": "Recall the hidden words, then reveal them or recite to check.",
+  "similarReveal": "Reveal",
+  "similarAlsoIn": "Opens or closes like {n} other ayahs",
+  "@similarAlsoIn": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "markTricky": "I mix these up",
+  "trickyPairs": "Pairs I mix up ({n})",
+  "noTricky": "Star the similar ayahs you mix up, and they'll gather here for review.",
+  "@trickyPairs": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  }
 }

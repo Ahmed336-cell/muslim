@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../bloc/quran/hifz_cubit.dart';
 import '../bloc/quran/mushaf_cubit.dart';
 import '../bloc/quran/quran_prefs_cubit.dart';
 import '../bloc/quran/khatmah_cubit.dart';
@@ -18,6 +19,7 @@ import '../data.dart';
 import '../l10n/l10n.dart';
 import '../services/mushaf_pages.dart';
 import '../services/quran.dart';
+import '../services/quran_text.dart';
 import '../services/recitation.dart';
 import '../theme.dart';
 import '../widgets/ayah_share.dart';
@@ -26,6 +28,7 @@ import '../widgets/shimmer.dart';
 import '../widgets/mini_player.dart';
 import '../widgets/quran_text.dart';
 import '../widgets/mushaf_frame.dart';
+import '../widgets/mutashabihat.dart';
 
 typedef AyahRef = (int surah, int ayah);
 
@@ -80,6 +83,8 @@ class _ReaderState extends State<_Reader> {
   Timer? _unhighlight;
   Timer? _dwell;
   bool _chrome = true;
+  Mutashabihat? _similar;
+  bool _loadingSimilar = false;
 
   @override
   void initState() {
@@ -141,6 +146,20 @@ class _ReaderState extends State<_Reader> {
     if (mounted) setState(() => _selected = null);
   }
 
+  /// Builds the mutashabihat index the first time the feature is on.
+  void _loadSimilar() {
+    if (_similar != null || _loadingSimilar) return;
+    _loadingSimilar = true;
+    context.read<QuranText>().mutashabihat().then(
+      (m) {
+        if (mounted) setState(() => _similar = m);
+      },
+      onError: (Object _) {
+        _loadingSimilar = false;
+      },
+    );
+  }
+
   void _listen(AyahRef from) => context.read<RecitationCubit>().playAyahs(
     from.$1,
     from.$2,
@@ -160,6 +179,18 @@ class _ReaderState extends State<_Reader> {
         recitation.kind == RecitationKind.ayahs && recitation.playing;
     final colors = MushafColors.watch(context);
     final lightPage = colors.page.computeLuminance() > .4;
+    final prefs = context.watch<QuranPrefsCubit>().state;
+    final hifz = context.select((HifzCubit c) => c.state.surah);
+    if (prefs.similarOn) _loadSimilar();
+    final similar = prefs.similarOn ? _similar : null;
+    final hasSimilar = similar == null
+        ? null
+        : (AyahRef r) => similar.has(
+            r.$1,
+            r.$2,
+            prefs.similarPart,
+            (s) => prefs.similarIn(r.$1, s, hifz),
+          );
 
     return MultiBlocListener(
       listeners: [
@@ -219,6 +250,7 @@ class _ReaderState extends State<_Reader> {
                       number: i + 1,
                       selected: _selected,
                       reciting: recitation.ayah,
+                      hasSimilar: hasSimilar,
                       onTap: _tap,
                       onMarkerTap: _open,
                     ),
@@ -286,6 +318,20 @@ class _ReaderState extends State<_Reader> {
                                       : _listen(pageStarts[_page - 1]),
                                 ),
                                 IconButton(
+                                  tooltip: l.mutashabihat,
+                                  isSelected: prefs.similarOn,
+                                  icon: const Icon(
+                                    Icons.compare_arrows_rounded,
+                                  ),
+                                  selectedIcon: Icon(
+                                    Icons.compare_arrows_rounded,
+                                    color: colors.mark,
+                                  ),
+                                  onPressed: () => context
+                                      .read<QuranPrefsCubit>()
+                                      .setSimilarOn(!prefs.similarOn),
+                                ),
+                                IconButton(
                                   tooltip: l.readingSettings,
                                   icon: const Icon(Icons.tune_rounded),
                                   onPressed: () => showReadingSettings(context),
@@ -320,12 +366,16 @@ class _PageBody extends StatelessWidget {
     required this.number,
     required this.selected,
     this.reciting,
+    this.hasSimilar,
     required this.onTap,
     required this.onMarkerTap,
   });
 
   final int number;
   final AyahRef? selected;
+
+  /// Set while mutashabihat are on; tints ayahs that have matches.
+  final bool Function(AyahRef)? hasSimilar;
 
   /// Ayah being recited aloud.
   final AyahRef? reciting;
@@ -481,6 +531,8 @@ class _PageBody extends StatelessWidget {
             ? colors.highlight
             : (a.surah, a.number) == reciting
             ? colors.brass.withValues(alpha: .22)
+            : hasSimilar?.call((a.surah, a.number)) ?? false
+            ? colors.green.withValues(alpha: .12)
             : null,
         overlineWord: sajdaOverlineWordIndex(a.surah, a.number, a.text),
         overlineColor: colors.mark,
@@ -557,22 +609,19 @@ class _PageBody extends StatelessWidget {
               const [],
             );
           }
-          total += paragraph(
-            _spans(block, page.mushaf, fs, null, colors),
-            [
-              for (final a in block) ...[
+          total += paragraph(_spans(block, page.mushaf, fs, null, colors), [
+            for (final a in block) ...[
+              PlaceholderDimensions(
+                size: Size.square(fs * 1.25),
+                alignment: PlaceholderAlignment.middle,
+              ),
+              if (a.sajda)
                 PlaceholderDimensions(
-                  size: Size.square(fs * 1.25),
+                  size: SajdaMark.box(fs),
                   alignment: PlaceholderAlignment.middle,
                 ),
-                if (a.sajda)
-                  PlaceholderDimensions(
-                    size: SajdaMark.box(fs),
-                    alignment: PlaceholderAlignment.middle,
-                  ),
-              ],
             ],
-          );
+          ]);
         }
         return total;
       }
@@ -772,6 +821,8 @@ class ReadingSettingsPanel extends StatelessWidget {
             );
           },
         ),
+        const SizedBox(height: 18),
+        const SimilarSettings(),
         const SizedBox(height: 18),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -1087,6 +1138,13 @@ class _TafsirSheetState extends State<_TafsirSheet> {
                 ),
               ],
             ),
+            if (context.select((QuranPrefsCubit c) => c.state.similarOn))
+              SimilarAyahs(
+                key: ValueKey((s.surah, s.ayah)),
+                surah: s.surah,
+                ayah: s.ayah,
+                onTap: (r) => cubit.goTo(r.$1, r.$2),
+              ),
             const SizedBox(height: 20),
             Caption(l.tafsir),
             const SizedBox(height: 8),

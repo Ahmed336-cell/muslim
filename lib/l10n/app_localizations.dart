@@ -5332,6 +5332,108 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Fiqh'**
   String get booksCatFiqh;
+
+  /// No description provided for @mutashabihat.
+  ///
+  /// In en, this message translates to:
+  /// **'Similar verses'**
+  String get mutashabihat;
+
+  /// No description provided for @mutashabihatSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark ayahs that open or close like others; tap one to see them all.'**
+  String get mutashabihatSub;
+
+  /// No description provided for @similarStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Beginnings'**
+  String get similarStart;
+
+  /// No description provided for @similarEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Endings'**
+  String get similarEnd;
+
+  /// No description provided for @similarBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Both'**
+  String get similarBoth;
+
+  /// No description provided for @similarInSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Current surah'**
+  String get similarInSurah;
+
+  /// No description provided for @similarInChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Chosen surahs'**
+  String get similarInChosen;
+
+  /// No description provided for @similarInAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole mushaf'**
+  String get similarInAll;
+
+  /// No description provided for @chooseSurahs.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose surahs ({n})'**
+  String chooseSurahs(String n);
+
+  /// No description provided for @noSimilar.
+  ///
+  /// In en, this message translates to:
+  /// **'No similar ayahs in the surahs you chose.'**
+  String get noSimilar;
+
+  /// No description provided for @similarReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review similar verses'**
+  String get similarReview;
+
+  /// No description provided for @similarReviewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Recall the hidden words, then reveal them or recite to check.'**
+  String get similarReviewHint;
+
+  /// No description provided for @similarReveal.
+  ///
+  /// In en, this message translates to:
+  /// **'Reveal'**
+  String get similarReveal;
+
+  /// No description provided for @similarAlsoIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens or closes like {n} other ayahs'**
+  String similarAlsoIn(String n);
+
+  /// No description provided for @markTricky.
+  ///
+  /// In en, this message translates to:
+  /// **'I mix these up'**
+  String get markTricky;
+
+  /// No description provided for @trickyPairs.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairs I mix up ({n})'**
+  String trickyPairs(String n);
+
+  /// No description provided for @noTricky.
+  ///
+  /// In en, this message translates to:
+  /// **'Star the similar ayahs you mix up, and they\'ll gather here for review.'**
+  String get noTricky;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

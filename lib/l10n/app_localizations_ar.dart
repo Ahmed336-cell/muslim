@@ -2947,4 +2947,64 @@ class L10nAr extends L10n {
 
   @override
   String get booksCatFiqh => 'فقه';
+
+  @override
+  String get mutashabihat => 'المتشابهات';
+
+  @override
+  String get mutashabihatSub =>
+      'تمييز الآيات المتشابهة في بدايتها أو نهايتها، واضغط على الآية لترى مواضعها.';
+
+  @override
+  String get similarStart => 'البدايات';
+
+  @override
+  String get similarEnd => 'النهايات';
+
+  @override
+  String get similarBoth => 'الاثنين';
+
+  @override
+  String get similarInSurah => 'السورة الحالية';
+
+  @override
+  String get similarInChosen => 'سور أختارها';
+
+  @override
+  String get similarInAll => 'المصحف كله';
+
+  @override
+  String chooseSurahs(String n) {
+    return 'اختر السور ($n)';
+  }
+
+  @override
+  String get noSimilar => 'لا توجد آيات متشابهة في السور المختارة.';
+
+  @override
+  String get similarReview => 'مراجعة المتشابهات';
+
+  @override
+  String get similarReviewHint =>
+      'تذكّر الكلمات المخفية، ثم اكشفها أو سمّعها للتأكد.';
+
+  @override
+  String get similarReveal => 'اكشف';
+
+  @override
+  String similarAlsoIn(String n) {
+    return 'تتشابه بدايتها أو نهايتها مع $n آيات أخرى';
+  }
+
+  @override
+  String get markTricky => 'أخلط بينهما';
+
+  @override
+  String trickyPairs(String n) {
+    return 'آيات أخلط بينها ($n)';
+  }
+
+  @override
+  String get noTricky =>
+      'ضع نجمة على الآيات المتشابهة التي تخلط بينها، وستجدها هنا للمراجعة.';
 }

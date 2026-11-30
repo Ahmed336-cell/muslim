@@ -315,8 +315,12 @@
   "identifyCrossing": "{fromSurah} {fromAyah} – {toSurah} {toAyah}",
   "@identifyPlace": {
     "placeholders": {
-      "surah": {"type": "String"},
-      "ayah": {"type": "String"}
+      "surah": {
+        "type": "String"
+      },
+      "ayah": {
+        "type": "String"
+      }
     }
   },
   "identifyDownloading": "جاري تنزيل نموذج الصوت…",
@@ -876,5 +880,22 @@
   "sleepAzkarReminder": "أذكار النوم",
   "sleepAzkarReminderSub": "بعد العشاء بنحو ٤٥ دقيقة",
   "sleepAzkarTitle": "حان وقت أذكار النوم",
-  "sleepAzkarBody": "اختم يومك بذكر الله قبل أن تنام."
+  "sleepAzkarBody": "اختم يومك بذكر الله قبل أن تنام.",
+  "mutashabihat": "المتشابهات",
+  "mutashabihatSub": "تمييز الآيات المتشابهة في بدايتها أو نهايتها، واضغط على الآية لترى مواضعها.",
+  "similarStart": "البدايات",
+  "similarEnd": "النهايات",
+  "similarBoth": "الاثنين",
+  "similarInSurah": "السورة الحالية",
+  "similarInChosen": "سور أختارها",
+  "similarInAll": "المصحف كله",
+  "chooseSurahs": "اختر السور ({n})",
+  "noSimilar": "لا توجد آيات متشابهة في السور المختارة.",
+  "similarReview": "مراجعة المتشابهات",
+  "similarReviewHint": "تذكّر الكلمات المخفية، ثم اكشفها أو سمّعها للتأكد.",
+  "similarReveal": "اكشف",
+  "similarAlsoIn": "تتشابه بدايتها أو نهايتها مع {n} آيات أخرى",
+  "markTricky": "أخلط بينهما",
+  "trickyPairs": "آيات أخلط بينها ({n})",
+  "noTricky": "ضع نجمة على الآيات المتشابهة التي تخلط بينها، وستجدها هنا للمراجعة."
 }

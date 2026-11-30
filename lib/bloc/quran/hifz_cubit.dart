@@ -16,6 +16,7 @@ final class HifzState extends Equatable {
     this.hide = HifzHide.none,
     this.memorized = const {},
     this.revealLive = true,
+    this.tricky = const {},
   });
 
   final int surah;
@@ -31,6 +32,35 @@ final class HifzState extends Equatable {
   /// Recite & check uncovers each word as it's heard.
   final bool revealLive;
 
+  /// Similar-verse pairs the user mixes up, as 'surah:ayah|surah:ayah' with
+  /// the earlier ayah first.
+  final Set<String> tricky;
+
+  static String trickyKey((int, int) a, (int, int) b) {
+    final (x, y) = a.$1 < b.$1 || (a.$1 == b.$1 && a.$2 < b.$2)
+        ? (a, b)
+        : (b, a);
+    return '${x.$1}:${x.$2}|${y.$1}:${y.$2}';
+  }
+
+  bool isTricky((int, int) a, (int, int) b) => tricky.contains(trickyKey(a, b));
+
+  /// Each ayah in a tricky pair, with the ayahs it is paired with.
+  Map<(int, int), Set<(int, int)>> get trickyAyahs {
+    (int, int) parse(String k) {
+      final [s, a] = k.split(':');
+      return (int.parse(s), int.parse(a));
+    }
+
+    final map = <(int, int), Set<(int, int)>>{};
+    for (final k in tricky) {
+      final [a, b] = k.split('|').map(parse).toList();
+      (map[a] ??= {}).add(b);
+      (map[b] ??= {}).add(a);
+    }
+    return map;
+  }
+
   bool isMemorized(int surah, int ayah) => memorized.contains('$surah:$ayah');
 
   int memorizedIn(int surah) =>
@@ -45,6 +75,7 @@ final class HifzState extends Equatable {
     HifzHide? hide,
     Set<String>? memorized,
     bool? revealLive,
+    Set<String>? tricky,
   }) => HifzState(
     surah: surah ?? this.surah,
     from: from ?? this.from,
@@ -54,6 +85,7 @@ final class HifzState extends Equatable {
     hide: hide ?? this.hide,
     memorized: memorized ?? this.memorized,
     revealLive: revealLive ?? this.revealLive,
+    tricky: tricky ?? this.tricky,
   );
 
   @override
@@ -66,6 +98,7 @@ final class HifzState extends Equatable {
     hide,
     memorized,
     revealLive,
+    tricky,
   ];
 }
 
@@ -94,6 +127,13 @@ class HifzCubit extends HydratedCubit<HifzState> {
 
   void setRevealLive(bool on) => emit(state.copyWith(revealLive: on));
 
+  void toggleTricky((int, int) a, (int, int) b) {
+    final key = HifzState.trickyKey(a, b);
+    final set = {...state.tricky};
+    if (!set.remove(key)) set.add(key);
+    emit(state.copyWith(tricky: set));
+  }
+
   void markMemorized(int surah, Iterable<int> ayahs) => emit(
     state.copyWith(
       memorized: {...state.memorized, for (final a in ayahs) '$surah:$a'},
@@ -117,7 +157,13 @@ class HifzCubit extends HydratedCubit<HifzState> {
     hide: HifzHide.values.asNameMap()[json['hide']] ?? HifzHide.none,
     memorized: {for (final k in json['memorized'] as List? ?? const []) '$k'},
     revealLive: json['revealLive'] as bool? ?? true,
+    tricky: {
+      for (final k in json['tricky'] as List? ?? const [])
+        if (k is String && _pair.hasMatch(k)) k,
+    },
   );
+
+  static final _pair = RegExp(r'^\d{1,3}:\d{1,3}\|\d{1,3}:\d{1,3}$');
 
   @override
   Map<String, dynamic> toJson(HifzState state) => {
@@ -129,5 +175,6 @@ class HifzCubit extends HydratedCubit<HifzState> {
     'hide': state.hide.name,
     'memorized': state.memorized.toList(),
     'revealLive': state.revealLive,
+    'tricky': state.tricky.toList(),
   };
 }
