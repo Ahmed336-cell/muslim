@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 
+import '../../services/printed_mushaf.dart';
 import '../../services/quran.dart';
 import '../../services/quran_text.dart' show SimilarPart;
 import '../../services/recitation.dart';
@@ -10,9 +11,13 @@ import '../../services/recitation.dart';
 /// or the whole mushaf.
 enum SimilarScope { surah, chosen, all }
 
+/// Marks a [QuranPrefs._copy] argument that wasn't passed.
+const _keep = Object();
+
 final class QuranPrefs extends Equatable {
   const QuranPrefs({
     this.mushaf = Mushaf.uthmani,
+    this.printed,
     this.style = MushafStyle.classic,
     this.tafsir,
     this.fontSize = defaultFontSize,
@@ -29,6 +34,10 @@ final class QuranPrefs extends Equatable {
   static const maxFontSize = 56.0;
 
   final Mushaf mushaf;
+
+  /// Pages drawn as in a printed mushaf; null for flowing text that the
+  /// reading size applies to.
+  final PrintedMushaf? printed;
 
   /// Paper and ornament palette. Classic follows the app light/dark theme.
   final MushafStyle style;
@@ -61,6 +70,7 @@ final class QuranPrefs extends Equatable {
 
   QuranPrefs _copy({
     Mushaf? mushaf,
+    Object? printed = _keep,
     MushafStyle? style,
     TafsirSource? tafsir,
     double? fontSize,
@@ -71,6 +81,9 @@ final class QuranPrefs extends Equatable {
     Set<int>? similarSurahs,
   }) => QuranPrefs(
     mushaf: mushaf ?? this.mushaf,
+    printed: identical(printed, _keep)
+        ? this.printed
+        : printed as PrintedMushaf?,
     style: style ?? this.style,
     tafsir: tafsir ?? this.tafsir,
     fontSize: fontSize ?? this.fontSize,
@@ -84,6 +97,7 @@ final class QuranPrefs extends Equatable {
   @override
   List<Object?> get props => [
     mushaf,
+    printed,
     style,
     tafsir,
     fontSize,
@@ -99,6 +113,9 @@ class QuranPrefsCubit extends HydratedCubit<QuranPrefs> {
   QuranPrefsCubit() : super(const QuranPrefs());
 
   void setMushaf(Mushaf mushaf) => emit(state._copy(mushaf: mushaf));
+
+  void setPrinted(PrintedMushaf? printed) =>
+      emit(state._copy(printed: printed));
 
   void setStyle(MushafStyle style) => emit(state._copy(style: style));
 
@@ -125,6 +142,7 @@ class QuranPrefsCubit extends HydratedCubit<QuranPrefs> {
   @override
   QuranPrefs? fromJson(Map<String, dynamic> json) => QuranPrefs(
     mushaf: Mushaf.values.asNameMap()[json['mushaf']] ?? Mushaf.uthmani,
+    printed: PrintedMushaf.byName(json['printed'] as String?),
     style: MushafStyle.values.asNameMap()[json['style']] ?? MushafStyle.classic,
     tafsir: TafsirSource.values.asNameMap()[json['tafsir']],
     fontSize:
@@ -145,6 +163,7 @@ class QuranPrefsCubit extends HydratedCubit<QuranPrefs> {
   @override
   Map<String, dynamic> toJson(QuranPrefs state) => {
     'mushaf': state.mushaf.name,
+    'printed': state.printed?.name,
     'style': state.style.name,
     'tafsir': state.tafsir?.name,
     'fontSize': state.fontSize,

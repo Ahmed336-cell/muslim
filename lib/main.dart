@@ -11,48 +11,10 @@ import 'package:just_audio_background/just_audio_background.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
-import 'bloc/audio_cubit.dart';
-import 'bloc/azkar_cubit.dart';
-import 'bloc/azkar_reminders_cubit.dart';
-import 'bloc/clock_cubit.dart';
-import 'bloc/duas/dua_library_bloc.dart';
-import 'bloc/duas/dua_of_day_cubit.dart';
-import 'bloc/extra_reminders_cubit.dart';
-import 'bloc/fasting/fasting_bloc.dart';
-import 'bloc/feature_news_cubit.dart';
-import 'bloc/friday_cubit.dart';
-import 'bloc/hadith_saved_cubit.dart';
-import 'bloc/qada_cubit.dart';
-import 'bloc/sadaqah_cubit.dart';
-import 'bloc/travel_cubit.dart';
-import 'bloc/hisn_cubit.dart';
-import 'bloc/lessons_cubit.dart';
-import 'bloc/live_activity_cubit.dart';
-import 'bloc/location_cubit.dart';
-import 'bloc/names/names_bloc.dart';
+import 'app_blocs.dart';
 import 'bloc/onboarding_cubit.dart';
-import 'bloc/nisab/nisab_bloc.dart';
-import 'bloc/prayer_log_cubit.dart';
-import 'bloc/prayer_times/prayer_times_bloc.dart';
-import 'bloc/quran/ambient_cubit.dart';
-import 'bloc/quran/downloads_cubit.dart';
-import 'bloc/quran/quran_prefs_cubit.dart';
-import 'bloc/quran/recent_reciters_cubit.dart';
-import 'bloc/quran/hifz_cubit.dart';
-import 'bloc/quran/recite_cubit.dart';
-import 'bloc/quran/recite_history_cubit.dart';
-import 'bloc/quran/khatmah_cubit.dart';
-import 'bloc/quran/recent_surahs_cubit.dart';
-import 'bloc/quran/recitation_cubit.dart';
-import 'bloc/quran_bookmark_cubit.dart';
-import 'bloc/ramadan_cubit.dart';
-import 'bloc/reminders_cubit.dart';
-import 'bloc/ruqyah/ruqyah_bloc.dart';
 import 'bloc/settings_cubit.dart';
 import 'bloc/tab_cubit.dart';
-import 'bloc/tasbih_cubit.dart';
-import 'bloc/tawashih/recent_tawashih_cubit.dart';
-import 'bloc/zakat_cubit.dart';
 import 'l10n/l10n.dart';
 import 'screens/azkar_screen.dart';
 import 'screens/dhikr_screen.dart';
@@ -68,7 +30,6 @@ import 'screens/sadaqah_screen.dart';
 import 'screens/sleep_screen.dart';
 import 'services/analytics.dart';
 import 'services/ambient.dart';
-import 'services/clock.dart';
 import 'services/hadith.dart';
 import 'services/hisn.dart';
 import 'services/home_widgets.dart';
@@ -77,14 +38,17 @@ import 'services/live_activity.dart';
 import 'services/location.dart';
 import 'services/notifications.dart';
 import 'services/offline_cache.dart';
+import 'services/mushaf_fonts.dart';
 import 'services/player.dart';
-import 'services/qibla_api.dart';
+import 'services/prayer_silence.dart';
+import 'services/printed_mushaf.dart';
 import 'services/quran.dart';
 import 'services/quran_text.dart';
 import 'services/recitation.dart';
 import 'services/recite_engine.dart';
 import 'services/reciter_id.dart';
 import 'theme.dart';
+import 'widgets/app_restart.dart';
 import 'widgets/features.dart';
 import 'widgets/home_widget_sync.dart';
 import 'widgets/location_prompt.dart';
@@ -241,6 +205,9 @@ class MuslimApp extends StatelessWidget {
         RepositoryProvider(create: (_) => const LiveActivity()),
         RepositoryProvider(create: (_) => location ?? const LocationService()),
         RepositoryProvider(create: (_) => notifier ?? PrayerNotifier()),
+        RepositoryProvider(create: (_) => const PrayerSilence()),
+        RepositoryProvider(create: (_) => MushafLayouts()),
+        RepositoryProvider(create: (_) => MushafFonts()),
         RepositoryProvider(
           create: (c) =>
               recitersApi ?? RecitersApi(client: c.read<OfflineClient>()),
@@ -257,233 +224,36 @@ class MuslimApp extends StatelessWidget {
           create: (_) => ambient ?? AudioplayersAmbient(),
         ),
       ],
-      child: BlocProvider(
-        create: (_) => SettingsCubit(
-          initialLanguage: PlatformDispatcher.instance.locale.languageCode,
+      // Restoring a backup restarts everything below, so each hydrated
+      // cubit reads its restored state.
+      child: AppRestartScope(
+        child: BlocProvider(
+          create: (_) => SettingsCubit(
+            initialLanguage: PlatformDispatcher.instance.locale.languageCode,
+          ),
+          child: const AppBlocs(child: _App()),
         ),
-        child: const _Blocs(),
       ),
     );
   }
 }
 
-class _Blocs extends StatelessWidget {
-  const _Blocs();
-
-  @override
-  Widget build(BuildContext context) {
-    final settings = context.read<SettingsCubit>().state;
-    final lang = settings.language;
-    IslamicApi api(BuildContext c) => c.read<IslamicApi>();
-
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(create: (_) => OnboardingCubit()),
-        BlocProvider(
-          create: (c) => RemindersCubit(notifier: c.read<PrayerNotifier>()),
-        ),
-        BlocProvider(
-          lazy: false,
-          create: (c) =>
-              AzkarRemindersCubit(notifier: c.read<PrayerNotifier>())
-                ..sync(lang),
-        ),
-        BlocProvider(
-          lazy: false,
-          create: (c) =>
-              HisnCubit(repository: c.read<HisnRepository>())..load(),
-        ),
-        BlocProvider(
-          lazy: false,
-          create: (c) => ExtraRemindersCubit(
-            notifier: c.read<PrayerNotifier>(),
-            text: c.read<QuranText>(),
-          )..sync(null, lang),
-        ),
-        BlocProvider(create: (_) => RamadanCubit()),
-        BlocProvider(create: (_) => HadithSavedCubit()),
-        BlocProvider(create: (_) => SadaqahCubit()),
-        BlocProvider(create: (_) => QadaCubit()),
-        BlocProvider(create: (_) => LessonsCubit()),
-        BlocProvider(
-          lazy: false,
-          create: (_) {
-            final p = settings.place;
-            return TravelCubit()..observe(p.lat, p.lon);
-          },
-        ),
-        BlocProvider(create: (_) => LiveActivityCubit()),
-        BlocProvider(create: (_) => FridayCubit()),
-        BlocProvider(create: (_) => AzkarCubit()),
-        BlocProvider(create: (_) => TabCubit()),
-        BlocProvider(create: (_) => FeatureNewsCubit()),
-        BlocProvider(create: (_) => ClockCubit()),
-        BlocProvider(
-          lazy: false,
-          create: (c) => LocationCubit(
-            service: c.read<LocationService>(),
-            settings: c.read<SettingsCubit>(),
-          )..refresh(),
-        ),
-        BlocProvider(
-          create: (c) =>
-              PrayerTimesBloc(place: settings.place, qibla: QiblaApi())
-                ..add(const PrayerTimesRequested()),
-        ),
-        BlocProvider(
-          create: (c) =>
-              FastingBloc(place: settings.place)..add(const FastingRequested()),
-        ),
-        BlocProvider(create: (_) => PrayerLogCubit()),
-        BlocProvider(create: (_) => TasbihCubit()),
-        BlocProvider(create: (_) => QuranBookmarkCubit()),
-        BlocProvider(
-          lazy: false,
-          create: (c) {
-            final prefs = QuranPrefsCubit();
-            c.read<QuranApi>().preload(prefs.state.mushaf);
-            return prefs;
-          },
-        ),
-        BlocProvider(create: (_) => RecentSurahsCubit()),
-        BlocProvider(create: (_) => KhatmahCubit()),
-        BlocProvider(create: (_) => HifzCubit()),
-        BlocProvider(
-          create: (c) => ReciteCubit(engine: c.read<ReciteEngine>()),
-        ),
-        BlocProvider(create: (_) => ReciteHistoryCubit()),
-        BlocProvider(
-          create: (c) => RecitationCubit(engine: c.read<AudioEngine>()),
-        ),
-        BlocProvider(
-          create: (c) => DownloadsCubit(store: c.read<AudioStore>()),
-        ),
-        BlocProvider(
-          create: (c) => AmbientCubit(engine: c.read<AmbientEngine>()),
-        ),
-        BlocProvider(create: (_) => RecentRecitersCubit()),
-        BlocProvider(create: (_) => RecentTawashihCubit()),
-        BlocProvider(
-          create: (c) =>
-              NisabBloc(api: api(c), currency: settings.city.currency)
-                ..add(const NisabRequested()),
-        ),
-        BlocProvider(create: (_) => ZakatCubit()),
-        BlocProvider(
-          lazy: false,
-          create: (c) =>
-              NamesBloc(api: api(c), language: lang)
-                ..add(const NamesRequested()),
-        ),
-        BlocProvider(create: (_) => AudioCubit()),
-        BlocProvider(
-          create: (c) => DuaLibraryBloc(api: api(c), language: lang),
-        ),
-        BlocProvider(
-          create: (c) => RuqyahBloc(api: api(c), language: lang),
-        ),
-        BlocProvider(
-          lazy: false,
-          create: (c) =>
-              DuaOfDayCubit(api: api(c))..load(day: appNow(), language: lang),
-        ),
-      ],
-      child: const _SettingsSync(child: _App()),
-    );
-  }
-}
-
-/// Pushes setting changes into the blocs that depend on them.
-class _SettingsSync extends StatelessWidget {
-  const _SettingsSync({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return MultiBlocListener(
-      listeners: [
-        // Clips and recitation never play over each other.
-        BlocListener<AudioCubit, AudioSession?>(
-          listenWhen: (a, b) => b != null && b.playing,
-          listener: (context, _) => context.read<RecitationCubit>().pause(),
-        ),
-        BlocListener<RecitationCubit, RecitationState>(
-          listenWhen: (a, b) => !a.playing && b.playing,
-          listener: (context, _) => context.read<AudioCubit>().stop(),
-        ),
-        BlocListener<QuranPrefsCubit, QuranPrefs>(
-          listenWhen: (a, b) => a.mushaf != b.mushaf,
-          listener: (context, s) => context.read<QuranApi>().preload(s.mushaf),
-        ),
-        // Background sounds play and pause with the recitation.
-        BlocListener<RecitationCubit, RecitationState>(
-          listenWhen: (a, b) => a.playing != b.playing,
-          listener: (context, s) =>
-              context.read<AmbientCubit>().setLive(s.playing),
-        ),
-        BlocListener<PrayerTimesBloc, PrayerTimesState>(
-          listenWhen: (a, b) => a.day != b.day && b.day != null,
-          listener: (context, s) {
-            final lang = context.read<SettingsCubit>().state.language;
-            context.read<RemindersCubit>().sync(s.day, lang);
-            context.read<ExtraRemindersCubit>().sync(s.day, lang);
-          },
-        ),
-        BlocListener<SettingsCubit, Settings>(
-          listenWhen: (a, b) => a.language != b.language,
-          listener: (context, s) {
-            final lang = s.language;
-            context.read<RemindersCubit>().sync(null, lang);
-            context.read<AzkarRemindersCubit>().sync(lang);
-            context.read<ExtraRemindersCubit>().sync(null, lang);
-            context.read<AudioCubit>().stop();
-            context.read<NamesBloc>().add(NamesRequested(lang));
-            context.read<DuaOfDayCubit>().load(day: appNow(), language: lang);
-            context.read<RuqyahBloc>().add(RuqyahLanguageChanged(lang));
-            final duas = context.read<DuaLibraryBloc>();
-            // Only refetch the big library if it was opened before.
-            duas.add(
-              duas.state.library == null
-                  ? DuaLibraryLanguageSet(lang)
-                  : DuaLibraryRequested(language: lang),
-            );
-          },
-        ),
-        // A new day in the city needs new times and a new Hijri date.
-        BlocListener<ClockCubit, DateTime>(
-          listenWhen: (a, b) {
-            final day = context.read<PrayerTimesBloc>().state.day;
-            if (day == null) return false;
-            return day.cityNow(a).day != day.cityNow(b).day;
-          },
-          listener: (context, _) =>
-              context.read<PrayerTimesBloc>().add(const PrayerTimesRefreshed()),
-        ),
-        BlocListener<SettingsCubit, Settings>(
-          listenWhen: (a, b) => a.place != b.place,
-          listener: (context, s) {
-            context.read<PrayerTimesBloc>().add(
-              PrayerTimesRequested(place: s.place),
-            );
-            context.read<FastingBloc>().add(FastingRequested(place: s.place));
-            context.read<TravelCubit>().observe(s.place.lat, s.place.lon);
-          },
-        ),
-        BlocListener<SettingsCubit, Settings>(
-          listenWhen: (a, b) => a.city.currency != b.city.currency,
-          listener: (context, s) => context.read<NisabBloc>().add(
-            NisabCurrencyChanged(s.city.currency),
-          ),
-        ),
-      ],
-      child: child,
-    );
-  }
-}
-
-class _App extends StatelessWidget {
+class _App extends StatefulWidget {
   const _App();
+
+  @override
+  State<_App> createState() => _AppState();
+}
+
+/// Marks every element below [element] dirty, so widgets that read the
+/// static [Palette] restyle without losing their state.
+void _rebuildAll(Element element) {
+  element.markNeedsBuild();
+  element.visitChildren(_rebuildAll);
+}
+
+class _AppState extends State<_App> {
+  bool? _wasDark;
 
   @override
   Widget build(BuildContext context) {
@@ -497,13 +267,22 @@ class _App extends StatelessWidget {
     };
     Fonts.arabicUi = lang == 'ar';
     Palette.dark = dark;
+    // A theme change (often the system going dark at sunset) restyles in
+    // place, so an open page — the mushaf, a recitation — stays open.
+    if (_wasDark != null && _wasDark != dark) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) (context as Element).visitChildren(_rebuildAll);
+      });
+    }
+    _wasDark = dark;
 
     return MaterialApp(
-      // New key per language and theme so every widget restyles; the tab survives
-      // because it lives in TabCubit above.
-      key: ValueKey((lang, dark)),
+      // New key per language so every screen reloads its text; the tab
+      // survives because it lives in TabCubit above.
+      key: ValueKey(lang),
       onGenerateTitle: (context) => context.l.appName,
       debugShowCheckedModeBanner: false,
+      scaffoldMessengerKey: appMessengerKey,
       theme: buildTheme(),
       locale: Locale(lang),
       builder: (context, child) =>

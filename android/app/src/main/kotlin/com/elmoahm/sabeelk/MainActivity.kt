@@ -28,5 +28,23 @@ class MainActivity : AudioServiceActivity() {
                     result.notImplemented()
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, PrayerSilence.CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "hasAccess" -> result.success(PrayerSilence.hasAccess(this))
+                    "requestAccess" -> {
+                        PrayerSilence.requestAccess(this)
+                        result.success(null)
+                    }
+                    "schedule" -> {
+                        val flat = (call.arguments as? List<*>)
+                            ?.mapNotNull { (it as? Number)?.toLong() }
+                            ?: emptyList()
+                        PrayerSilence.schedule(this, flat)
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
     }
 }

@@ -43,6 +43,31 @@ class ReminderSettings extends StatelessWidget {
             ),
           ),
         ),
+        if (r.enabled && !r.exact)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Material(
+              color: Palette.greenSoft,
+              borderRadius: BorderRadius.circular(14),
+              child: ListTile(
+                onTap: cubit.allowExact,
+                leading: Icon(Icons.alarm_on_rounded, color: Palette.green),
+                title: Text(l.exactAlarmsTitle, style: Fonts.body(14.5)),
+                subtitle: Text(
+                  l.exactAlarmsSub,
+                  style: Fonts.body(12.5, color: Palette.inkSoft),
+                ),
+                trailing: Text(
+                  l.exactAlarmsAllow,
+                  style: Fonts.body(
+                    13.5,
+                    color: Palette.green,
+                    weight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ),
         const SizedBox(height: 6),
         Wrap(
           spacing: 8,

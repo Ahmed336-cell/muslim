@@ -53,3 +53,16 @@ tools/reciter_id/.uv/
 tools/reciter_id/.cache/
 tools/reciter_id/models/
 tools/reciter_id/cache/
+
+# Native build output of the local whisper_ggml plugin
+packages/whisper_ggml/android/.cxx/
+packages/whisper_ggml/build/
+
+# Printed-mushaf build cache (words and ~420 MB of fonts)
+tool/mushaf/.cache/
+
+# Jupyter autosaves
+**/.ipynb_checkpoints/
+
+# Local-only API test project (large, not part of the app)
+packages/quran_api_test/

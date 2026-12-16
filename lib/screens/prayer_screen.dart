@@ -5,9 +5,11 @@ import '../bloc/clock_cubit.dart';
 import '../bloc/fasting/fasting_bloc.dart';
 import '../bloc/prayer_log_cubit.dart';
 import '../bloc/prayer_times/prayer_times_bloc.dart';
+import '../bloc/settings_cubit.dart';
 import '../data.dart';
 import '../l10n/l10n.dart';
 import '../services/islamic_api.dart';
+import '../services/links.dart';
 import '../theme.dart';
 import '../widgets/city_picker.dart';
 import '../widgets/common.dart';
@@ -88,6 +90,50 @@ class PrayerScreen extends StatelessWidget {
                         ),
                         Icon(
                           Icons.chevron_right_rounded,
+                          color: Palette.inkSoft,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  AppCard(
+                    onTap: () async {
+                      final place = context.read<SettingsCubit>().state.place;
+                      final failed = l.errGeneric;
+                      final messenger = ScaffoldMessenger.of(context);
+                      final ok = await openNearbyMosques(
+                        place.lat,
+                        place.lon,
+                        query: l.mosqueSearchQuery,
+                      );
+                      if (!ok) {
+                        messenger.showSnackBar(
+                          SnackBar(content: Text(failed)),
+                        );
+                      }
+                    },
+                    child: Row(
+                      children: [
+                        Icon(Icons.mosque_outlined, color: Palette.green),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l.nearestMosque,
+                                style: Fonts.body(15, weight: FontWeight.w600),
+                              ),
+                              Text(
+                                l.nearestMosqueSub,
+                                style: Fonts.body(12.5, color: Palette.inkSoft),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          Icons.open_in_new_rounded,
+                          size: 20,
                           color: Palette.inkSoft,
                         ),
                       ],

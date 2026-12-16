@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../bloc/clock_cubit.dart';
@@ -38,6 +39,7 @@ import '../services/lessons.dart';
 import '../services/tajweed_lessons.dart';
 import '../services/prayer_calc.dart';
 import '../bloc/feature_news_cubit.dart';
+import '../bloc/pinned_features_cubit.dart';
 import '../services/analytics.dart';
 import '../theme.dart';
 import 'azkar_card.dart';
@@ -261,15 +263,20 @@ class FeatureRoutes extends NavigatorObserver {
 
 /// Features for today: Ramadan only in Ramadan and Jumu'ah from Maghrib
 /// Thursday to Maghrib Friday, each first while it's on.
+///
+/// Pinned features come right after the seasonal ones, in pin order.
 List<Feature> visibleFeatures(BuildContext context) {
   final now = context.watch<ClockCubit>().state;
   final day = context.select((PrayerTimesBloc b) => b.state.day);
+  final pinned = context.watch<PinnedFeaturesCubit>().state;
   final friday = isJumuahMood(now, day: day);
   final month = day?.hijriMonth ?? 0;
   final ramadan = (month > 0 ? month : HijriDate.of(DateTime.now()).month) == 9;
-  return [
+  final seasonal = [
     if (ramadan) Feature.ramadan,
     if (friday) Feature.friday,
+  ];
+  final everyday = [
     Feature.identify,
     for (final f in Feature.values)
       if (f != Feature.identify &&
@@ -279,7 +286,75 @@ List<Feature> visibleFeatures(BuildContext context) {
           (qiblaEnabled || f != Feature.qibla))
         f,
   ];
+  return orderFeatures(seasonal, everyday, pinned);
 }
+
+/// [seasonal] first, then pinned features that are available today (in
+/// [pinned] order), then the rest of [everyday]. No feature appears twice.
+List<Feature> orderFeatures(
+  List<Feature> seasonal,
+  List<Feature> everyday,
+  List<String> pinned,
+) {
+  final available = {...seasonal, ...everyday};
+  final pins = [
+    for (final name in pinned)
+      for (final f in available)
+        if (f.name == name && !seasonal.contains(f)) f,
+  ];
+  return [
+    ...seasonal,
+    ...pins,
+    for (final f in everyday)
+      if (!pins.contains(f)) f,
+  ];
+}
+
+/// Pins or unpins [feature] and confirms with a short snack bar.
+void togglePin(BuildContext context, Feature feature) {
+  final l = context.l;
+  HapticFeedback.mediumImpact();
+  final pinned = context.read<PinnedFeaturesCubit>().toggle(feature.name);
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(
+          pinned
+              ? l.featurePinned(feature.title(l))
+              : l.featureUnpinned(feature.title(l)),
+        ),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+}
+
+/// Whether [query] matches [feature]'s title or subtitle in Arabic or
+/// English, ignoring case, harakat and alef/yaa/taa-marbuta variants.
+bool featureMatches(Feature feature, String query) {
+  final q = normalizeSearch(query);
+  if (q.isEmpty) return true;
+  for (final lang in const ['ar', 'en']) {
+    final l = lookupL10n(Locale(lang));
+    if (normalizeSearch(feature.title(l)).contains(q) ||
+        normalizeSearch(feature.subtitle(l)).contains(q)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+final _harakat = RegExp('[\u064B-\u0652\u0670\u0640]');
+
+/// Lowercase, without tashkeel or tatweel, with common letter variants
+/// folded so "اذكار" finds "أذكار".
+String normalizeSearch(String text) => text
+    .toLowerCase()
+    .replaceAll(_harakat, '')
+    .replaceAll(RegExp('[أإآٱ]'), 'ا')
+    .replaceAll('ى', 'ي')
+    .replaceAll('ة', 'ه')
+    .trim();
 
 /// 3-column grid of today's features, used on Home.
 /// The Explore section on Home: two rows of features, expandable to all.
@@ -300,6 +375,9 @@ class _FeatureGridState extends State<FeatureGrid> {
   Widget build(BuildContext context) {
     final l = context.l;
     final all = visibleFeatures(context);
+    final noPins = context.select(
+      (PinnedFeaturesCubit c) => c.state.isEmpty,
+    );
     const collapsed = FeatureGrid.columns * FeatureGrid.collapsedRows;
     final canExpand = all.length > collapsed;
     final shown = _expanded || !canExpand ? all : all.take(collapsed);
@@ -328,6 +406,15 @@ class _FeatureGridState extends State<FeatureGrid> {
             ),
           ),
         ),
+        if (noPins)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+            child: Text(
+              l.pinHint,
+              textAlign: TextAlign.center,
+              style: Fonts.body(12, color: Palette.inkSoft),
+            ),
+          ),
       ],
     );
   }
@@ -340,6 +427,21 @@ class _FeatureTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l;
+    final pinned = context.select(
+      (PinnedFeaturesCubit c) => c.isPinned(feature.name),
+    );
+    return Semantics(
+      button: true,
+      label: feature.title(l),
+      hint: pinned ? l.unpinHintA11y : l.pinHintA11y,
+      excludeSemantics: true,
+      onLongPress: () => togglePin(context, feature),
+      child: _tile(context, pinned),
+    );
+  }
+
+  Widget _tile(BuildContext context, bool pinned) {
     return Material(
       color: Palette.card,
       shape: RoundedRectangleBorder(
@@ -349,12 +451,28 @@ class _FeatureTile extends StatelessWidget {
       clipBehavior: Clip.none,
       child: InkWell(
         onTap: () => feature.open(context),
+        onLongPress: () => togglePin(context, feature),
         borderRadius: BorderRadius.circular(16),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(4, 10, 4, 6),
           child: Column(
             children: [
-              _FeatureGlyph(feature: feature, size: 44),
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  _FeatureGlyph(feature: feature, size: 44),
+                  if (pinned)
+                    PositionedDirectional(
+                      top: -6,
+                      end: -8,
+                      child: Icon(
+                        Icons.push_pin_rounded,
+                        size: 14,
+                        color: Palette.clay,
+                      ),
+                    ),
+                ],
+              ),
               const SizedBox(height: 4),
               Expanded(
                 child: Text(
@@ -475,8 +593,12 @@ class FeatureRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l;
+    final pinned = context.select(
+      (PinnedFeaturesCubit c) => c.isPinned(feature.name),
+    );
     return ListTile(
       onTap: () => feature.open(context),
+      onLongPress: () => togglePin(context, feature),
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
       leading: _FeatureGlyph(feature: feature, size: 42),
       title: Text(
@@ -487,7 +609,15 @@ class FeatureRow extends StatelessWidget {
         feature.subtitle(l),
         style: Fonts.body(13, color: Palette.inkSoft),
       ),
-      trailing: Icon(Icons.chevron_right_rounded, color: Palette.inkSoft),
+      trailing: IconButton(
+        tooltip: pinned ? l.unpinFeature : l.pinFeature,
+        onPressed: () => togglePin(context, feature),
+        icon: Icon(
+          pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined,
+          color: pinned ? Palette.clay : Palette.rule,
+          size: 20,
+        ),
+      ),
     );
   }
 }

@@ -399,6 +399,18 @@ class _TapPad extends StatelessWidget {
   Widget build(BuildContext context) {
     final accent = color.base;
     final hi = color.highlight;
+    // One clear button for screen readers: "Count, 12 of 33".
+    return Semantics(
+      button: true,
+      label: context.l.tasbihCountA11y,
+      value: context.l.tasbihProgressA11y(context.n(count), context.n(target)),
+      onTap: onTap,
+      excludeSemantics: true,
+      child: _pad(context, accent, hi),
+    );
+  }
+
+  Widget _pad(BuildContext context, Color accent, Color hi) {
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -549,6 +561,9 @@ class _DhikrText extends StatelessWidget {
 }
 
 class _SebhaPainter extends CustomPainter {
+  /// Colours come from [Palette], so a theme switch must repaint.
+  final bool _dark = Palette.dark;
+
   _SebhaPainter({
     required this.target,
     required this.count,
@@ -683,6 +698,7 @@ class _SebhaPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SebhaPainter old) =>
+      old._dark != _dark ||
       old.count != count ||
       old.target != target ||
       old.dark != dark ||

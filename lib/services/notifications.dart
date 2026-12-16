@@ -156,6 +156,13 @@ class PrayerNotifier {
   Future<void>? _ready;
   bool _launchRead = false;
 
+  /// iOS keeps at most this many pending local notifications.
+  static const iosPendingLimit = 64;
+
+  /// Fire time of every reminder scheduled in this run, by id, so the
+  /// soonest ones can be kept within [iosPendingLimit].
+  final _pendingAt = <int, DateTime>{};
+
   /// Payloads of notifications tapped while the app is running.
   Stream<String> get taps => _taps.stream;
 
@@ -209,8 +216,41 @@ class PrayerNotifier {
     return false;
   }
 
+  AndroidFlutterLocalNotificationsPlugin? get _android =>
+      defaultTargetPlatform == TargetPlatform.android
+      ? _plugin
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >()
+      : null;
+
+  /// Whether Android lets the adhan fire at the exact minute. Since Android
+  /// 14 this is off by default for new installs, and without it Doze can
+  /// hold a prayer notification back by several minutes. Always true on
+  /// other platforms.
+  Future<bool> canScheduleExact() async {
+    try {
+      await _init();
+      return await _android?.canScheduleExactNotifications() ?? true;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  /// Opens the system "Alarms & reminders" switch for the app; true once
+  /// the user allows it.
+  Future<bool> requestExactAlarms() async {
+    try {
+      await _init();
+      return await _android?.requestExactAlarmsPermission() ?? true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Replaces every pending reminder with [reminders]; [voice] null uses
-  /// the system notification sound.
+  /// the system notification sound. Uses exact alarms when allowed, so the
+  /// adhan is on time even while the phone is idle.
   Future<void> schedule(
     List<PrayerReminder> reminders, {
     required String Function(String prayer) title,
@@ -247,16 +287,21 @@ class PrayerNotifier {
         sound: voice == null ? null : '${voice.sound}.caf',
       ),
     );
+    final mode = await canScheduleExact()
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle;
     for (final r in reminders) {
+      _pendingAt[r.id] = r.at;
       await _plugin.zonedSchedule(
         id: r.id,
         scheduledDate: tz.TZDateTime.from(r.at, tz.UTC),
         title: title(r.prayer),
         body: body,
         notificationDetails: details,
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        androidScheduleMode: mode,
       );
     }
+    await _trimForIos();
   }
 
   static const workId = 9001;
@@ -341,6 +386,21 @@ class PrayerNotifier {
     for (final p in await _plugin.pendingNotificationRequests()) {
       if (test(p.id)) await _plugin.cancel(id: p.id);
     }
+    _pendingAt.removeWhere((id, _) => test(id));
+  }
+
+  /// Prayer, adhkar and daily reminders are scheduled separately, and
+  /// together they can pass iOS's limit. Keep the soonest ones; the rest
+  /// are scheduled again as the window rolls forward on later launches.
+  Future<void> _trimForIos() async {
+    if (defaultTargetPlatform != TargetPlatform.iOS) return;
+    if (_pendingAt.length <= iosPendingLimit) return;
+    final byTime = _pendingAt.entries.toList()
+      ..sort((a, b) => a.value.compareTo(b.value));
+    for (final e in byTime.skip(iosPendingLimit)) {
+      await _plugin.cancel(id: e.key);
+      _pendingAt.remove(e.key);
+    }
   }
 
   /// Replaces every pending adhkar reminder with [reminders].
@@ -364,6 +424,7 @@ class PrayerNotifier {
       iOS: DarwinNotificationDetails(presentSound: true),
     );
     for (final r in reminders) {
+      _pendingAt[r.id] = r.at;
       await _plugin.zonedSchedule(
         id: r.id,
         scheduledDate: tz.TZDateTime.from(r.at, tz.UTC),
@@ -374,6 +435,7 @@ class PrayerNotifier {
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       );
     }
+    await _trimForIos();
   }
 
   /// Replaces every pending [ExtraReminder].
@@ -393,6 +455,7 @@ class PrayerNotifier {
       iOS: DarwinNotificationDetails(presentSound: true),
     );
     for (final r in reminders) {
+      _pendingAt[r.id] = r.at;
       await _plugin.zonedSchedule(
         id: r.id,
         scheduledDate: tz.TZDateTime.from(r.at, tz.UTC),
@@ -403,5 +466,6 @@ class PrayerNotifier {
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       );
     }
+    await _trimForIos();
   }
 }

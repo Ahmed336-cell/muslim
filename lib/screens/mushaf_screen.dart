@@ -18,6 +18,7 @@ import '../bloc/quran_bookmark_cubit.dart';
 import '../data.dart';
 import '../l10n/l10n.dart';
 import '../services/mushaf_pages.dart';
+import '../services/printed_mushaf.dart';
 import '../services/quran.dart';
 import '../services/quran_text.dart';
 import '../services/recitation.dart';
@@ -29,15 +30,27 @@ import '../widgets/mini_player.dart';
 import '../widgets/quran_text.dart';
 import '../widgets/mushaf_frame.dart';
 import '../widgets/mutashabihat.dart';
+import '../widgets/printed_mushaf_settings.dart';
+import '../widgets/printed_page.dart';
 
 typedef AyahRef = (int surah, int ayah);
 
-/// The whole Quran as 604 swipeable pages; surahs run into each other as
-/// in a printed mushaf.
-class MushafScreen extends StatelessWidget {
-  const MushafScreen({super.key, required this.page, this.highlight});
+/// The whole Quran as swipeable pages: flowing text (604 pages) or a
+/// printed mushaf page for page; surahs run into each other as in print.
+class MushafScreen extends StatefulWidget {
+  const MushafScreen({
+    super.key,
+    required this.page,
+    this.ayah,
+    this.highlight,
+  });
 
+  /// Page in the 1405H Madinah numbering used across the app.
   final int page;
+
+  /// Ayah to open at; a printed mushaf may place it on another page
+  /// number than [page].
+  final AyahRef? ayah;
 
   /// Ayah to highlight briefly on open.
   final AyahRef? highlight;
@@ -46,6 +59,7 @@ class MushafScreen extends StatelessWidget {
       MaterialPageRoute(
         builder: (_) => MushafScreen(
           page: pageOf(surah, ayah),
+          ayah: (surah, ayah),
           highlight: highlight ? (surah, ayah) : null,
         ),
       );
@@ -54,22 +68,163 @@ class MushafScreen extends StatelessWidget {
       MaterialPageRoute(builder: (_) => MushafScreen(page: page));
 
   @override
+  State<MushafScreen> createState() => _MushafScreenState();
+}
+
+class _MushafScreenState extends State<MushafScreen> {
+  /// First ayah of the page on screen, so switching between text and a
+  /// printed mushaf keeps the place.
+  late AyahRef _anchor =
+      widget.highlight ?? widget.ayah ?? pageStarts[widget.page - 1];
+
+  /// Shown once, on the first reader only.
+  late AyahRef? _highlight = widget.highlight;
+
+  void _onAnchor(AyahRef start) {
+    _anchor = start;
+    _highlight = null;
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final printed = context.select((QuranPrefsCubit c) => c.state.printed);
     return BlocProvider(
       create: (c) => MushafCubit(
         api: c.read<QuranApi>(),
         mushaf: c.read<QuranPrefsCubit>().state.mushaf,
-      )..visit(page),
-      child: _Reader(initialPage: page, highlight: highlight),
+      ),
+      child: printed == null
+          ? _Reader(
+              key: const ValueKey('text'),
+              paging: const _TextPaging(),
+              initialPage: pageOf(_anchor.$1, _anchor.$2),
+              highlight: _highlight,
+              onAnchor: _onAnchor,
+            )
+          : _PrintedReader(
+              key: ValueKey(printed),
+              printed: printed,
+              anchor: _anchor,
+              highlight: _highlight,
+              onAnchor: _onAnchor,
+            ),
+    );
+  }
+}
+
+/// Page numbering for a reader.
+abstract interface class _Paging {
+  int get count;
+
+  /// First ayah on [page] (1-based).
+  AyahRef startOf(int page);
+
+  /// Page holding [ayah] of [surah].
+  int pageFor(int surah, int ayah);
+}
+
+/// The flowing-text reader, numbered like the 1405H print.
+class _TextPaging implements _Paging {
+  const _TextPaging();
+
+  @override
+  int get count => pageCount;
+
+  @override
+  AyahRef startOf(int page) => pageStarts[page - 1];
+
+  @override
+  int pageFor(int surah, int ayah) => pageOf(surah, ayah);
+}
+
+class _LayoutPaging implements _Paging {
+  const _LayoutPaging(this.layout);
+
+  final MushafLayout layout;
+
+  @override
+  int get count => layout.pageCount;
+
+  @override
+  AyahRef startOf(int page) => layout.startOf(page);
+
+  @override
+  int pageFor(int surah, int ayah) => layout.pageOf(surah, ayah);
+}
+
+/// Loads a printed mushaf's layout, then reads it.
+class _PrintedReader extends StatelessWidget {
+  const _PrintedReader({
+    super.key,
+    required this.printed,
+    required this.anchor,
+    this.highlight,
+    this.onAnchor,
+  });
+
+  final PrintedMushaf printed;
+  final AyahRef anchor;
+  final AyahRef? highlight;
+  final ValueChanged<AyahRef>? onAnchor;
+
+  @override
+  Widget build(BuildContext context) {
+    final layouts = context.read<MushafLayouts>();
+    Widget reader(MushafLayout layout) => _Reader(
+      paging: _LayoutPaging(layout),
+      layout: layout,
+      printed: printed,
+      initialPage: layout.pageOf(anchor.$1, anchor.$2),
+      highlight: highlight,
+      onAnchor: onAnchor,
+    );
+    final ready = layouts.ready(printed);
+    if (ready != null) return reader(ready);
+    return FutureBuilder<MushafLayout>(
+      future: layouts.load(printed),
+      builder: (context, snap) {
+        final layout = snap.data;
+        if (layout != null) return reader(layout);
+        return Scaffold(
+          backgroundColor: MushafColors.watch(context).page,
+          appBar: AppBar(),
+          body: snap.hasError
+              ? Center(
+                  child: ErrorState(
+                    error: null,
+                    onRetry: () => context.read<QuranPrefsCubit>().setPrinted(
+                      null,
+                    ),
+                  ),
+                )
+              : const Center(child: CircularProgressIndicator()),
+        );
+      },
     );
   }
 }
 
 class _Reader extends StatefulWidget {
-  const _Reader({required this.initialPage, this.highlight});
+  const _Reader({
+    super.key,
+    required this.paging,
+    required this.initialPage,
+    this.highlight,
+    this.layout,
+    this.printed,
+    this.onAnchor,
+  });
 
+  final _Paging paging;
   final int initialPage;
   final AyahRef? highlight;
+
+  /// Set for a printed mushaf, with [printed].
+  final MushafLayout? layout;
+  final PrintedMushaf? printed;
+
+  /// Told the first ayah of each page that comes on screen.
+  final ValueChanged<AyahRef>? onAnchor;
 
   @override
   State<_Reader> createState() => _ReaderState();
@@ -86,9 +241,21 @@ class _ReaderState extends State<_Reader> {
   Mutashabihat? _similar;
   bool _loadingSimilar = false;
 
+  bool get _printed => widget.layout != null;
+
   @override
   void initState() {
     super.initState();
+    if (!_printed) {
+      // The text type may have changed while a printed mushaf was open.
+      final cubit = context.read<MushafCubit>();
+      final mushaf = context.read<QuranPrefsCubit>().state.mushaf;
+      if (cubit.state.mushaf != mushaf) {
+        cubit.setMushaf(mushaf, page: _page);
+      } else {
+        cubit.visit(_page);
+      }
+    }
     _recordVisit(_page);
     _startDwell();
     if (_selected != null) {
@@ -114,15 +281,24 @@ class _ReaderState extends State<_Reader> {
     super.dispose();
   }
 
-  void _recordVisit(int page) =>
-      context.read<RecentSurahsCubit>().visit(pageStarts[page - 1].$1, page);
+  void _recordVisit(int page) {
+    final start = widget.paging.startOf(page);
+    context.read<RecentSurahsCubit>().visit(start.$1, _khatmahPage(page));
+    widget.onAnchor?.call(start);
+  }
+
+  /// Khatmah and recent pages count in the 1405H numbering.
+  int _khatmahPage(int page) {
+    final (surah, ayah) = widget.paging.startOf(page);
+    return pageOf(surah, ayah);
+  }
 
   /// A page counts towards the khatmah once it's been open a while.
   void _startDwell() {
     _dwell?.cancel();
     final page = _page;
     _dwell = Timer(const Duration(seconds: 20), () {
-      if (mounted) context.read<KhatmahCubit>().markRead(page);
+      if (mounted) context.read<KhatmahCubit>().markRead(_khatmahPage(page));
     });
   }
 
@@ -138,7 +314,7 @@ class _ReaderState extends State<_Reader> {
       ayah: ref.$2,
       onAyah: (next) {
         setState(() => _selected = next);
-        final page = pageOf(next.$1, next.$2);
+        final page = widget.paging.pageFor(next.$1, next.$2);
         if (page != _page) _pages.jumpToPage(page - 1);
       },
       onListen: _listen,
@@ -170,7 +346,7 @@ class _ReaderState extends State<_Reader> {
   @override
   Widget build(BuildContext context) {
     final l = context.l;
-    final surah = surahs[pageStarts[_page - 1].$1 - 1];
+    final surah = surahs[widget.paging.startOf(_page).$1 - 1];
     // Page 2 lies to the left of page 1, as in a printed mushaf.
     final ltr = Directionality.of(context) == TextDirection.ltr;
 
@@ -181,6 +357,12 @@ class _ReaderState extends State<_Reader> {
     final lightPage = colors.page.computeLuminance() > .4;
     final prefs = context.watch<QuranPrefsCubit>().state;
     final hifz = context.select((HifzCubit c) => c.state.surah);
+    final bookmark = _printed
+        ? context.watch<QuranBookmarkCubit>().state
+        : null;
+    // Read here, not in itemBuilder: selecting inside a list item's
+    // builder would rebuild the whole PageView.
+    final fontSet = _printed ? context.fontSetFor(widget.printed!) : null;
     if (prefs.similarOn) _loadSimilar();
     final similar = prefs.similarOn ? _similar : null;
     final hasSimilar = similar == null
@@ -195,7 +377,7 @@ class _ReaderState extends State<_Reader> {
     return MultiBlocListener(
       listeners: [
         BlocListener<QuranPrefsCubit, QuranPrefs>(
-          listenWhen: (a, b) => a.mushaf != b.mushaf,
+          listenWhen: (a, b) => !_printed && a.mushaf != b.mushaf,
           listener: (context, p) =>
               context.read<MushafCubit>().setMushaf(p.mushaf, page: _page),
         ),
@@ -204,7 +386,7 @@ class _ReaderState extends State<_Reader> {
           listenWhen: (a, b) => a.ayah != b.ayah && b.ayah != null,
           listener: (context, s) {
             final (surah, ayah) = s.ayah!;
-            final page = pageOf(surah, ayah);
+            final page = widget.paging.pageFor(surah, ayah);
             if (page != _page && _pages.hasClients) {
               _pages.animateToPage(
                 page - 1,
@@ -229,31 +411,46 @@ class _ReaderState extends State<_Reader> {
                 child: PageView.builder(
                   controller: _pages,
                   reverse: ltr,
-                  itemCount: pageCount,
+                  itemCount: widget.paging.count,
                   onPageChanged: (i) {
                     // Turning to the next page means this one was read.
                     if (i == _page) {
-                      context.read<KhatmahCubit>().markRead(_page);
+                      context.read<KhatmahCubit>().markRead(
+                        _khatmahPage(_page),
+                      );
                     }
                     setState(() {
                       _page = i + 1;
                       _chrome = false;
                     });
-                    context.read<MushafCubit>().visit(i + 1);
+                    if (!_printed) context.read<MushafCubit>().visit(i + 1);
                     _recordVisit(i + 1);
                     _startDwell();
                   },
                   itemBuilder: (context, i) => GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: () => setState(() => _chrome = !_chrome),
-                    child: _PageBody(
-                      number: i + 1,
-                      selected: _selected,
-                      reciting: recitation.ayah,
-                      hasSimilar: hasSimilar,
-                      onTap: _tap,
-                      onMarkerTap: _open,
-                    ),
+                    child: _printed
+                        ? PrintedPage(
+                            layout: widget.layout!,
+                            fontSet: fontSet!,
+                            number: i + 1,
+                            selected: _selected,
+                            reciting: recitation.ayah,
+                            bookmark: bookmark == null
+                                ? null
+                                : (bookmark.surah, bookmark.ayah),
+                            hasSimilar: hasSimilar,
+                            onAyahTap: _open,
+                          )
+                        : _PageBody(
+                            number: i + 1,
+                            selected: _selected,
+                            reciting: recitation.ayah,
+                            hasSimilar: hasSimilar,
+                            onTap: _tap,
+                            onMarkerTap: _open,
+                          ),
                   ),
                 ),
               ),
@@ -315,7 +512,9 @@ class _ReaderState extends State<_Reader> {
                                   ),
                                   onPressed: () => recitingHere
                                       ? context.read<RecitationCubit>().pause()
-                                      : _listen(pageStarts[_page - 1]),
+                                      : _listen(
+                                          widget.paging.startOf(_page),
+                                        ),
                                 ),
                                 IconButton(
                                   tooltip: l.mutashabihat,
@@ -681,9 +880,11 @@ class ReadingSettingsPanel extends StatelessWidget {
           ),
           const SizedBox(height: 14),
         ],
+        const PageShapeSettings(),
+        const SizedBox(height: 10),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Caption(l.mushafType),
+          child: Caption(p.printed == null ? l.mushafType : l.mushafTextType),
         ),
         const SizedBox(height: 8),
         for (final m in Mushaf.values)
@@ -764,63 +965,65 @@ class ReadingSettingsPanel extends StatelessWidget {
             child: TajweedKey(),
           ),
         ],
-        const SizedBox(height: 18),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Caption(l.textSize),
-        ),
-        Row(
-          children: [
-            Text('ا', style: Fonts.mushaf(16, color: Palette.inkSoft)),
-            Expanded(
-              child: Slider(
-                value: p.fontSize.clamp(
-                  QuranPrefs.minFontSize,
-                  QuranPrefs.maxFontSize,
-                ),
-                min: QuranPrefs.minFontSize,
-                max: QuranPrefs.maxFontSize,
-                divisions: 18,
-                activeColor: Palette.green,
-                inactiveColor: Palette.rule,
-                onChanged: prefs.setFontSize,
-              ),
-            ),
-            Text('ا', style: Fonts.mushaf(36, color: Palette.inkSoft)),
-          ],
-        ),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: TextButton.icon(
-            onPressed: () => prefs.setFontSize(QuranPrefs.comfortFontSize),
-            icon: const Icon(Icons.chrome_reader_mode_outlined, size: 18),
-            label: Text(l.comfortReading),
+        if (p.printed == null) ...[
+          const SizedBox(height: 18),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Caption(l.textSize),
           ),
-        ),
-        Builder(
-          builder: (context) {
-            final swatch = MushafColors.forStyle(p.style);
-            return DecoratedBox(
-              decoration: BoxDecoration(
-                color: swatch.page,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: swatch.green.withValues(alpha: .45)),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 12,
-                  horizontal: 12,
-                ),
-                child: Text(
-                  'ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ',
-                  textAlign: TextAlign.center,
-                  textDirection: TextDirection.rtl,
-                  style: Fonts.mushaf(p.fontSize, color: swatch.ink),
+          Row(
+            children: [
+              Text('ا', style: Fonts.mushaf(16, color: Palette.inkSoft)),
+              Expanded(
+                child: Slider(
+                  value: p.fontSize.clamp(
+                    QuranPrefs.minFontSize,
+                    QuranPrefs.maxFontSize,
+                  ),
+                  min: QuranPrefs.minFontSize,
+                  max: QuranPrefs.maxFontSize,
+                  divisions: 18,
+                  activeColor: Palette.green,
+                  inactiveColor: Palette.rule,
+                  onChanged: prefs.setFontSize,
                 ),
               ),
-            );
-          },
-        ),
+              Text('ا', style: Fonts.mushaf(36, color: Palette.inkSoft)),
+            ],
+          ),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: () => prefs.setFontSize(QuranPrefs.comfortFontSize),
+              icon: const Icon(Icons.chrome_reader_mode_outlined, size: 18),
+              label: Text(l.comfortReading),
+            ),
+          ),
+          Builder(
+            builder: (context) {
+              final swatch = MushafColors.forStyle(p.style);
+              return DecoratedBox(
+                decoration: BoxDecoration(
+                  color: swatch.page,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: swatch.green.withValues(alpha: .45)),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 12,
+                    horizontal: 12,
+                  ),
+                  child: Text(
+                    'ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ',
+                    textAlign: TextAlign.center,
+                    textDirection: TextDirection.rtl,
+                    style: Fonts.mushaf(p.fontSize, color: swatch.ink),
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
         const SizedBox(height: 18),
         const SimilarSettings(),
         const SizedBox(height: 18),

@@ -26,6 +26,22 @@ const _credits = <_Credit>[
     licence: 'CC BY 3.0',
   ),
   (
+    titleEn: 'Printed mushaf pages',
+    titleAr: 'صفحات المصحف المطبوع',
+    bodyEn:
+        'Madinah mushaf (1405H and 1421H prints) and the colour-coded '
+        'tajweed mushaf in the QCF fonts of the King Fahd Glorious Quran '
+        'Printing Complex (qurancomplex.gov.sa), as published in Quran.com\'s '
+        'open-source app (github.com/quran/quran.com-frontend-next). Page '
+        'and line positions from the Quran.com API.',
+    bodyAr:
+        'مصحف المدينة (طبعتا ١٤٠٥ و١٤٢١ هـ) ومصحف التجويد الملوّن بخطوط '
+        'مجمع الملك فهد لطباعة المصحف الشريف (qurancomplex.gov.sa) كما '
+        'ينشرها تطبيق Quran.com مفتوح المصدر، ومواضع الصفحات والسطور من '
+        'واجهة Quran.com البرمجية.',
+    licence: null,
+  ),
+  (
     titleEn: 'Similar verses (mutashabihat)',
     titleAr: 'الآيات المتشابهة',
     bodyEn:

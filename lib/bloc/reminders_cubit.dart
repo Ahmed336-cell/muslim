@@ -13,6 +13,7 @@ final class Reminders extends Equatable {
     this.prayers = const {...reminderPrayers},
     this.denied = false,
     this.voice = AdhanVoice.makkah,
+    this.exact = true,
   });
 
   final bool enabled;
@@ -24,16 +25,25 @@ final class Reminders extends Equatable {
   /// Adhan played with each reminder; null for the plain notification sound.
   final AdhanVoice? voice;
 
-  Reminders _copy({bool? enabled, Set<String>? prayers, bool denied = false}) =>
-      Reminders(
-        enabled: enabled ?? this.enabled,
-        prayers: prayers ?? this.prayers,
-        denied: denied,
-        voice: voice,
-      );
+  /// Android allows exact alarms, so the adhan isn't delayed by Doze.
+  /// Checked on every reschedule; not persisted.
+  final bool exact;
+
+  Reminders _copy({
+    bool? enabled,
+    Set<String>? prayers,
+    bool denied = false,
+    bool? exact,
+  }) => Reminders(
+    enabled: enabled ?? this.enabled,
+    prayers: prayers ?? this.prayers,
+    denied: denied,
+    voice: voice,
+    exact: exact ?? this.exact,
+  );
 
   @override
-  List<Object?> get props => [enabled, prayers, denied, voice];
+  List<Object?> get props => [enabled, prayers, denied, voice, exact];
 }
 
 /// Prayer-time notifications: preferences, permission and scheduling.
@@ -76,8 +86,16 @@ class RemindersCubit extends HydratedCubit<Reminders> {
         prayers: state.prayers,
         denied: state.denied,
         voice: voice,
+        exact: state.exact,
       ),
     );
+    await _reschedule();
+  }
+
+  /// Sends the user to the system switch for exact alarms, then
+  /// reschedules with whatever they chose.
+  Future<void> allowExact() async {
+    await _notifier.requestExactAlarms();
     await _reschedule();
   }
 
@@ -89,6 +107,12 @@ class RemindersCubit extends HydratedCubit<Reminders> {
   }
 
   Future<void> _reschedule() async {
+    if (state.enabled) {
+      final exact = await _notifier.canScheduleExact();
+      if (exact != state.exact) {
+        emit(state._copy(exact: exact, denied: state.denied));
+      }
+    }
     final day = _day;
     if (!state.enabled || day == null) {
       if (_scheduled) await _schedule(const []);

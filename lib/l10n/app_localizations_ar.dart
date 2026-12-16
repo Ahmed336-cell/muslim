@@ -3007,4 +3007,193 @@ class L10nAr extends L10n {
   @override
   String get noTricky =>
       'ضع نجمة على الآيات المتشابهة التي تخلط بينها، وستجدها هنا للمراجعة.';
+
+  @override
+  String get exactAlarmsTitle => 'قد يتأخر الأذان بضع دقائق';
+
+  @override
+  String get exactAlarmsSub =>
+      'اسمح بـ«المنبهات والتذكيرات» ليؤذن في وقته بالضبط.';
+
+  @override
+  String get exactAlarmsAllow => 'سماح';
+
+  @override
+  String get pinHint => 'اضغط مطولًا على أي ميزة لتثبيتها في الأعلى.';
+
+  @override
+  String get pinFeature => 'تثبيت في الأعلى';
+
+  @override
+  String get unpinFeature => 'إلغاء التثبيت';
+
+  @override
+  String get pinHintA11y => 'اضغط مطولًا للتثبيت في الأعلى';
+
+  @override
+  String get unpinHintA11y => 'مثبّتة. اضغط مطولًا لإلغاء التثبيت';
+
+  @override
+  String featurePinned(String name) {
+    return 'تم تثبيت «$name» في الأعلى';
+  }
+
+  @override
+  String featureUnpinned(String name) {
+    return 'تم إلغاء تثبيت «$name»';
+  }
+
+  @override
+  String get searchFeatures => 'ابحث في المميزات';
+
+  @override
+  String noFeatureMatch(String query) {
+    return 'لا توجد ميزة تطابق «$query»';
+  }
+
+  @override
+  String get backupTitle => 'النسخ الاحتياطي';
+
+  @override
+  String get backupExport => 'احفظ نسخة من تقدّمي';
+
+  @override
+  String get backupExportSub =>
+      'الختمة والحفظ والعلامات وسجل الصلوات والقضاء والإعدادات في ملف واحد تحتفظ به أو تنقله لهاتف جديد.';
+
+  @override
+  String get backupRestore => 'استعادة من نسخة احتياطية';
+
+  @override
+  String get backupRestoreSub => 'اختر ملف نسخة احتياطية من سبيلك.';
+
+  @override
+  String get backupFileSubject => 'نسخة احتياطية من سبيلك';
+
+  @override
+  String get restoreTitle => 'استعادة هذه النسخة؟';
+
+  @override
+  String get restoreWarning =>
+      'سيُستبدل تقدّمك وإعداداتك الحالية بما في الملف. التذكيرات تبقى كما هي على هذا الهاتف.';
+
+  @override
+  String get restoreConfirm => 'استعادة';
+
+  @override
+  String restoreDone(String count) {
+    return 'تمت استعادة $count من الأقسام';
+  }
+
+  @override
+  String get restoreInvalid => 'هذا الملف ليس نسخة احتياطية من سبيلك.';
+
+  @override
+  String get silenceTitle => 'وضع صامت وقت الصلاة';
+
+  @override
+  String get silenceSub => 'يفعّل «عدم الإزعاج» في كل صلاة ثم يلغيه بعدها.';
+
+  @override
+  String get silenceNeedsAccess =>
+      'اسمح لسبيلك بالتحكم في «عدم الإزعاج» لتفعيل هذه الميزة.';
+
+  @override
+  String get silenceOpenSettings => 'افتح الإعدادات';
+
+  @override
+  String get silenceStartsAfter => 'يبدأ بعد الأذان بـ';
+
+  @override
+  String get silenceLasts => 'يستمر لمدة';
+
+  @override
+  String silenceMinutes(String n) {
+    return '$n د';
+  }
+
+  @override
+  String get silenceJumuahNote =>
+      'يوم الجمعة يستمر ساعة على الأقل من أجل الخطبة.';
+
+  @override
+  String get nearestMosque => 'أقرب مسجد';
+
+  @override
+  String get nearestMosqueSub => 'يفتح تطبيق الخرائط';
+
+  @override
+  String get mosqueSearchQuery => 'مسجد';
+
+  @override
+  String get tasbihCountA11y => 'تسبيحة';
+
+  @override
+  String tasbihProgressA11y(String count, String target) {
+    return '$count من $target';
+  }
+
+  @override
+  String get mushafPageLoading => 'جارٍ تنزيل خط الصفحة…';
+
+  @override
+  String get pageShape => 'شكل الصفحة';
+
+  @override
+  String get pageShapeText => 'نص قابل للتكبير';
+
+  @override
+  String get pageShapeTextSub =>
+      'تكبّر النص كما تشاء وتتوزع السطور على الشاشة.';
+
+  @override
+  String get printedMadinah1421 => 'مصحف المدينة (طبعة ١٤٢١ هـ)';
+
+  @override
+  String get printedMadinah1421Sub =>
+      'صفحة بصفحة كالمطبوع · ١٥ سطرًا بخط مجمع الملك فهد';
+
+  @override
+  String get printedMadinah1405 => 'مصحف المدينة (طبعة ١٤٠٥ هـ)';
+
+  @override
+  String get printedMadinah1405Sub => 'الطبعة القديمة التي حفظ منها كثيرون';
+
+  @override
+  String get printedTajweed => 'مصحف التجويد الملوّن';
+
+  @override
+  String get printedTajweedSub => 'صفحات مصحف المدينة بألوان أحكام التجويد';
+
+  @override
+  String get printedIndopak => 'المصحف الهندي (١٥ سطرًا)';
+
+  @override
+  String get printedIndopakSub => 'خط شبه القارة الهندية، ١٥ سطرًا';
+
+  @override
+  String mushafOnDemand(String mb) {
+    return 'تُنزَّل الصفحات أثناء القراءة · المصحف كاملًا ≈ $mb ميجا';
+  }
+
+  @override
+  String get mushafDownloadAll => 'تنزيل الكل';
+
+  @override
+  String mushafDownloading(String percent) {
+    return 'جارٍ التنزيل… $percent٪';
+  }
+
+  @override
+  String get mushafOffline => 'تم التنزيل — يعمل بدون إنترنت';
+
+  @override
+  String get mushafDownloadFailed =>
+      'توقّف التنزيل. تأكد من الاتصال وحاول مجددًا.';
+
+  @override
+  String get mushafDeleteFiles => 'حذف الصفحات المنزّلة';
+
+  @override
+  String get mushafTextType => 'نص التفسير والنسخ';
 }

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../bloc/extra_reminders_cubit.dart';
 import '../bloc/live_activity_cubit.dart';
 import '../bloc/onboarding_cubit.dart';
+import '../bloc/prayer_silence_cubit.dart';
 import '../bloc/quran/quran_prefs_cubit.dart';
 import '../bloc/settings_cubit.dart';
 import '../l10n/l10n.dart';
@@ -14,10 +15,12 @@ import '../widgets/calculation_settings.dart';
 import 'credits_screen.dart';
 import '../widgets/city_picker.dart';
 import '../widgets/azkar_reminder_settings.dart';
+import '../widgets/backup_settings.dart';
 import '../widgets/common.dart';
 import '../widgets/extra_reminder_tile.dart';
 import '../widgets/features.dart';
 import '../widgets/home_widget_picker.dart';
+import '../widgets/prayer_silence_settings.dart';
 import '../widgets/reminder_settings.dart';
 import 'mushaf_screen.dart';
 
@@ -36,17 +39,7 @@ class MoreScreen extends StatelessWidget {
         padding: const EdgeInsets.only(top: 4, bottom: 32),
         children: [
           SectionHeader(l.allFeatures),
-          AppCard(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Column(
-              children: [
-                for (final (i, f) in visibleFeatures(context).indexed) ...[
-                  if (i > 0) const RowDivider(indent: 76),
-                  FeatureRow(feature: f),
-                ],
-              ],
-            ),
-          ),
+          const _FeatureSearch(),
           const SizedBox(height: 24),
           SectionHeader(l.settings),
           AppCard(
@@ -138,6 +131,13 @@ class MoreScreen extends StatelessWidget {
             padding: EdgeInsets.fromLTRB(18, 6, 18, 16),
             child: ReminderSettings(),
           ),
+          if (context.read<PrayerSilenceCubit>().supported) ...[
+            const SizedBox(height: 16),
+            const AppCard(
+              padding: EdgeInsets.fromLTRB(18, 6, 18, 16),
+              child: PrayerSilenceSettings(),
+            ),
+          ],
           const SizedBox(height: 24),
           SectionHeader(l.azkarReminders),
           const AppCard(
@@ -161,6 +161,12 @@ class MoreScreen extends StatelessWidget {
                 ExtraRemindersDenied(),
               ],
             ),
+          ),
+          const SizedBox(height: 24),
+          SectionHeader(l.backupTitle),
+          const AppCard(
+            padding: EdgeInsets.fromLTRB(18, 4, 18, 4),
+            child: BackupSettings(),
           ),
           const SizedBox(height: 24),
           SectionHeader(l.widgetsTitle),
@@ -303,6 +309,95 @@ class _Label extends StatelessWidget {
         Icon(icon, size: 22, color: Palette.green),
         const SizedBox(width: 14),
         Text(text, style: Fonts.body(15)),
+      ],
+    );
+  }
+}
+
+/// Search box over every feature, then the (filtered) feature list.
+class _FeatureSearch extends StatefulWidget {
+  const _FeatureSearch();
+
+  @override
+  State<_FeatureSearch> createState() => _FeatureSearchState();
+}
+
+class _FeatureSearchState extends State<_FeatureSearch> {
+  final _controller = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final features = [
+      for (final f in visibleFeatures(context))
+        if (featureMatches(f, _query)) f,
+    ];
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+          child: TextField(
+            controller: _controller,
+            onChanged: (q) => setState(() => _query = q),
+            textInputAction: TextInputAction.search,
+            style: Fonts.body(15),
+            decoration: InputDecoration(
+              hintText: l.searchFeatures,
+              hintStyle: Fonts.body(15, color: Palette.inkSoft),
+              prefixIcon: Icon(Icons.search_rounded, color: Palette.inkSoft),
+              suffixIcon: _query.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: MaterialLocalizations.of(
+                        context,
+                      ).deleteButtonTooltip,
+                      icon: Icon(Icons.close_rounded, color: Palette.inkSoft),
+                      onPressed: () {
+                        _controller.clear();
+                        setState(() => _query = '');
+                      },
+                    ),
+              filled: true,
+              fillColor: Palette.card,
+              contentPadding: const EdgeInsets.symmetric(vertical: 12),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide(color: Palette.rule, width: .7),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide(color: Palette.rule, width: .7),
+              ),
+            ),
+          ),
+        ),
+        AppCard(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: features.isEmpty
+              ? Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Text(
+                    l.noFeatureMatch(_query.trim()),
+                    textAlign: TextAlign.center,
+                    style: Fonts.body(14, color: Palette.inkSoft),
+                  ),
+                )
+              : Column(
+                  children: [
+                    for (final (i, f) in features.indexed) ...[
+                      if (i > 0) const RowDivider(indent: 76),
+                      FeatureRow(feature: f),
+                    ],
+                  ],
+                ),
+        ),
       ],
     );
   }

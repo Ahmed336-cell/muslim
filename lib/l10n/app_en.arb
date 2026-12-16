@@ -1753,5 +1753,119 @@
         "type": "String"
       }
     }
-  }
+  },
+  "exactAlarmsTitle": "Adhan may arrive a few minutes late",
+  "exactAlarmsSub": "Allow \"Alarms & reminders\" so it sounds right on time.",
+  "exactAlarmsAllow": "Allow",
+  "pinHint": "Long-press any feature to pin it to the top.",
+  "pinFeature": "Pin to top",
+  "unpinFeature": "Unpin",
+  "pinHintA11y": "Long-press to pin to the top",
+  "unpinHintA11y": "Pinned. Long-press to unpin",
+  "featurePinned": "{name} pinned to the top",
+  "@featurePinned": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "featureUnpinned": "{name} unpinned",
+  "@featureUnpinned": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "searchFeatures": "Search features",
+  "noFeatureMatch": "No feature matches “{query}”",
+  "@noFeatureMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "backupTitle": "Backup",
+  "backupExport": "Back up my progress",
+  "backupExportSub": "Khatmah, hifz, bookmarks, prayer log, qada and settings in one file you can keep or move to a new phone.",
+  "backupRestore": "Restore from a backup",
+  "backupRestoreSub": "Pick a Sabeelak backup file.",
+  "backupFileSubject": "Sabeelak backup",
+  "restoreTitle": "Restore this backup?",
+  "restoreWarning": "Your current progress and settings will be replaced by the ones in the file. Reminders stay as they are on this phone.",
+  "restoreConfirm": "Restore",
+  "restoreDone": "Restored {count} sections",
+  "@restoreDone": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreInvalid": "This file isn't a Sabeelak backup.",
+  "silenceTitle": "Silent during prayer",
+  "silenceSub": "Turns on Do Not Disturb at each prayer, then back off.",
+  "silenceNeedsAccess": "Allow Sabeelak to change Do Not Disturb to turn this on.",
+  "silenceOpenSettings": "Open settings",
+  "silenceStartsAfter": "Starts after the adhan by",
+  "silenceLasts": "Stays silent for",
+  "silenceMinutes": "{n} min",
+  "@silenceMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "silenceJumuahNote": "On Friday it lasts at least an hour for the khutbah.",
+  "nearestMosque": "Mosques near me",
+  "nearestMosqueSub": "Opens your map app",
+  "mosqueSearchQuery": "mosque",
+  "tasbihCountA11y": "Count",
+  "tasbihProgressA11y": "{count} of {target}",
+  "@tasbihProgressA11y": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "mushafPageLoading": "Loading this page's font…",
+  "pageShape": "Page",
+  "pageShapeText": "Flowing text",
+  "pageShapeTextSub": "Text you can enlarge; lines reflow to fit.",
+  "printedMadinah1421": "Madinah mushaf (1421H print)",
+  "printedMadinah1421Sub": "Page for page as in print · 15 lines, King Fahd Complex font",
+  "printedMadinah1405": "Madinah mushaf (1405H print)",
+  "printedMadinah1405Sub": "The older print many huffaz learned from",
+  "printedTajweed": "Colour-coded tajweed mushaf",
+  "printedTajweedSub": "Madinah pages with tajweed rules in colour",
+  "printedIndopak": "IndoPak mushaf (15 lines)",
+  "printedIndopakSub": "South Asian script, 15-line pages",
+  "mushafOnDemand": "Pages download as you read · whole mushaf ≈ {mb} MB",
+  "@mushafOnDemand": {
+    "placeholders": {
+      "mb": {
+        "type": "String"
+      }
+    }
+  },
+  "mushafDownloadAll": "Download all",
+  "mushafDownloading": "Downloading… {percent}%",
+  "@mushafDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "mushafOffline": "Downloaded — reads offline",
+  "mushafDownloadFailed": "Download stopped. Check your connection and try again.",
+  "mushafDeleteFiles": "Delete downloaded pages",
+  "mushafTextType": "Text for tafsir and copying"
 }

@@ -5434,6 +5434,336 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Star the similar ayahs you mix up, and they\'ll gather here for review.'**
   String get noTricky;
+
+  /// No description provided for @exactAlarmsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adhan may arrive a few minutes late'**
+  String get exactAlarmsTitle;
+
+  /// No description provided for @exactAlarmsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow \"Alarms & reminders\" so it sounds right on time.'**
+  String get exactAlarmsSub;
+
+  /// No description provided for @exactAlarmsAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get exactAlarmsAllow;
+
+  /// No description provided for @pinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-press any feature to pin it to the top.'**
+  String get pinHint;
+
+  /// No description provided for @pinFeature.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin to top'**
+  String get pinFeature;
+
+  /// No description provided for @unpinFeature.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get unpinFeature;
+
+  /// No description provided for @pinHintA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-press to pin to the top'**
+  String get pinHintA11y;
+
+  /// No description provided for @unpinHintA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned. Long-press to unpin'**
+  String get unpinHintA11y;
+
+  /// No description provided for @featurePinned.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} pinned to the top'**
+  String featurePinned(String name);
+
+  /// No description provided for @featureUnpinned.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} unpinned'**
+  String featureUnpinned(String name);
+
+  /// No description provided for @searchFeatures.
+  ///
+  /// In en, this message translates to:
+  /// **'Search features'**
+  String get searchFeatures;
+
+  /// No description provided for @noFeatureMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No feature matches “{query}”'**
+  String noFeatureMatch(String query);
+
+  /// No description provided for @backupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get backupTitle;
+
+  /// No description provided for @backupExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up my progress'**
+  String get backupExport;
+
+  /// No description provided for @backupExportSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Khatmah, hifz, bookmarks, prayer log, qada and settings in one file you can keep or move to a new phone.'**
+  String get backupExportSub;
+
+  /// No description provided for @backupRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from a backup'**
+  String get backupRestore;
+
+  /// No description provided for @backupRestoreSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a Sabeelak backup file.'**
+  String get backupRestoreSub;
+
+  /// No description provided for @backupFileSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Sabeelak backup'**
+  String get backupFileSubject;
+
+  /// No description provided for @restoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore this backup?'**
+  String get restoreTitle;
+
+  /// No description provided for @restoreWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current progress and settings will be replaced by the ones in the file. Reminders stay as they are on this phone.'**
+  String get restoreWarning;
+
+  /// No description provided for @restoreConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restoreConfirm;
+
+  /// No description provided for @restoreDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored {count} sections'**
+  String restoreDone(String count);
+
+  /// No description provided for @restoreInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This file isn\'t a Sabeelak backup.'**
+  String get restoreInvalid;
+
+  /// No description provided for @silenceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent during prayer'**
+  String get silenceTitle;
+
+  /// No description provided for @silenceSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns on Do Not Disturb at each prayer, then back off.'**
+  String get silenceSub;
+
+  /// No description provided for @silenceNeedsAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Sabeelak to change Do Not Disturb to turn this on.'**
+  String get silenceNeedsAccess;
+
+  /// No description provided for @silenceOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get silenceOpenSettings;
+
+  /// No description provided for @silenceStartsAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts after the adhan by'**
+  String get silenceStartsAfter;
+
+  /// No description provided for @silenceLasts.
+  ///
+  /// In en, this message translates to:
+  /// **'Stays silent for'**
+  String get silenceLasts;
+
+  /// No description provided for @silenceMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min'**
+  String silenceMinutes(String n);
+
+  /// No description provided for @silenceJumuahNote.
+  ///
+  /// In en, this message translates to:
+  /// **'On Friday it lasts at least an hour for the khutbah.'**
+  String get silenceJumuahNote;
+
+  /// No description provided for @nearestMosque.
+  ///
+  /// In en, this message translates to:
+  /// **'Mosques near me'**
+  String get nearestMosque;
+
+  /// No description provided for @nearestMosqueSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens your map app'**
+  String get nearestMosqueSub;
+
+  /// No description provided for @mosqueSearchQuery.
+  ///
+  /// In en, this message translates to:
+  /// **'mosque'**
+  String get mosqueSearchQuery;
+
+  /// No description provided for @tasbihCountA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Count'**
+  String get tasbihCountA11y;
+
+  /// No description provided for @tasbihProgressA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {target}'**
+  String tasbihProgressA11y(String count, String target);
+
+  /// No description provided for @mushafPageLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading this page\'s font…'**
+  String get mushafPageLoading;
+
+  /// No description provided for @pageShape.
+  ///
+  /// In en, this message translates to:
+  /// **'Page'**
+  String get pageShape;
+
+  /// No description provided for @pageShapeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Flowing text'**
+  String get pageShapeText;
+
+  /// No description provided for @pageShapeTextSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Text you can enlarge; lines reflow to fit.'**
+  String get pageShapeTextSub;
+
+  /// No description provided for @printedMadinah1421.
+  ///
+  /// In en, this message translates to:
+  /// **'Madinah mushaf (1421H print)'**
+  String get printedMadinah1421;
+
+  /// No description provided for @printedMadinah1421Sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Page for page as in print · 15 lines, King Fahd Complex font'**
+  String get printedMadinah1421Sub;
+
+  /// No description provided for @printedMadinah1405.
+  ///
+  /// In en, this message translates to:
+  /// **'Madinah mushaf (1405H print)'**
+  String get printedMadinah1405;
+
+  /// No description provided for @printedMadinah1405Sub.
+  ///
+  /// In en, this message translates to:
+  /// **'The older print many huffaz learned from'**
+  String get printedMadinah1405Sub;
+
+  /// No description provided for @printedTajweed.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour-coded tajweed mushaf'**
+  String get printedTajweed;
+
+  /// No description provided for @printedTajweedSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Madinah pages with tajweed rules in colour'**
+  String get printedTajweedSub;
+
+  /// No description provided for @printedIndopak.
+  ///
+  /// In en, this message translates to:
+  /// **'IndoPak mushaf (15 lines)'**
+  String get printedIndopak;
+
+  /// No description provided for @printedIndopakSub.
+  ///
+  /// In en, this message translates to:
+  /// **'South Asian script, 15-line pages'**
+  String get printedIndopakSub;
+
+  /// No description provided for @mushafOnDemand.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages download as you read · whole mushaf ≈ {mb} MB'**
+  String mushafOnDemand(String mb);
+
+  /// No description provided for @mushafDownloadAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Download all'**
+  String get mushafDownloadAll;
+
+  /// No description provided for @mushafDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading… {percent}%'**
+  String mushafDownloading(String percent);
+
+  /// No description provided for @mushafOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded — reads offline'**
+  String get mushafOffline;
+
+  /// No description provided for @mushafDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Download stopped. Check your connection and try again.'**
+  String get mushafDownloadFailed;
+
+  /// No description provided for @mushafDeleteFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete downloaded pages'**
+  String get mushafDeleteFiles;
+
+  /// No description provided for @mushafTextType.
+  ///
+  /// In en, this message translates to:
+  /// **'Text for tafsir and copying'**
+  String get mushafTextType;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

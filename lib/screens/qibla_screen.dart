@@ -102,6 +102,9 @@ class _QiblaScreenState extends State<QiblaScreen> {
     return names[((deg + 22.5) % 360 ~/ 45)];
   }
 
+  /// [degrees] rounded up to a multiple of 10, for announcements.
+  static int _step(double degrees) => ((degrees / 10).ceil() * 10).clamp(10, 180);
+
   @override
   Widget build(BuildContext context) {
     final l = context.l;
@@ -161,6 +164,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
             ),
             Center(
               child: GestureDetector(
+                excludeFromSemantics: true,
                 onPanUpdate: _manual
                     ? (d) => setState(() => _dial -= d.delta.dx * .6)
                     : null,
@@ -191,7 +195,16 @@ class _QiblaScreenState extends State<QiblaScreen> {
             ),
             const SizedBox(height: 28),
             Center(
-              child: AnimatedContainer(
+              // Spoken as it changes, in 10° steps so it isn't constant.
+              child: Semantics(
+                liveRegion: true,
+                excludeSemantics: true,
+                label: aligned
+                    ? l.facingQibla
+                    : (off > 0
+                          ? l.turnRight(context.n(_step(off)))
+                          : l.turnLeft(context.n(_step(-off)))),
+                child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 20,
@@ -216,6 +229,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                     color: aligned ? Palette.cream : Palette.ink,
                   ),
                 ),
+              ),
               ),
             ),
             const SizedBox(height: 10),
@@ -272,6 +286,9 @@ class _Stat extends StatelessWidget {
 }
 
 class _DialPainter extends CustomPainter {
+  /// Colours come from [Palette], so a theme switch must repaint.
+  final bool _dark = Palette.dark;
+
   _DialPainter({
     required this.qibla,
     required this.aligned,
@@ -385,6 +402,7 @@ class _DialPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DialPainter old) =>
+      old._dark != _dark ||
       old.aligned != aligned ||
       old.qibla != qibla ||
       old.labels.join() != labels.join();

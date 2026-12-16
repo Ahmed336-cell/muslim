@@ -3024,4 +3024,194 @@ class L10nEn extends L10n {
   @override
   String get noTricky =>
       'Star the similar ayahs you mix up, and they\'ll gather here for review.';
+
+  @override
+  String get exactAlarmsTitle => 'Adhan may arrive a few minutes late';
+
+  @override
+  String get exactAlarmsSub =>
+      'Allow \"Alarms & reminders\" so it sounds right on time.';
+
+  @override
+  String get exactAlarmsAllow => 'Allow';
+
+  @override
+  String get pinHint => 'Long-press any feature to pin it to the top.';
+
+  @override
+  String get pinFeature => 'Pin to top';
+
+  @override
+  String get unpinFeature => 'Unpin';
+
+  @override
+  String get pinHintA11y => 'Long-press to pin to the top';
+
+  @override
+  String get unpinHintA11y => 'Pinned. Long-press to unpin';
+
+  @override
+  String featurePinned(String name) {
+    return '$name pinned to the top';
+  }
+
+  @override
+  String featureUnpinned(String name) {
+    return '$name unpinned';
+  }
+
+  @override
+  String get searchFeatures => 'Search features';
+
+  @override
+  String noFeatureMatch(String query) {
+    return 'No feature matches “$query”';
+  }
+
+  @override
+  String get backupTitle => 'Backup';
+
+  @override
+  String get backupExport => 'Back up my progress';
+
+  @override
+  String get backupExportSub =>
+      'Khatmah, hifz, bookmarks, prayer log, qada and settings in one file you can keep or move to a new phone.';
+
+  @override
+  String get backupRestore => 'Restore from a backup';
+
+  @override
+  String get backupRestoreSub => 'Pick a Sabeelak backup file.';
+
+  @override
+  String get backupFileSubject => 'Sabeelak backup';
+
+  @override
+  String get restoreTitle => 'Restore this backup?';
+
+  @override
+  String get restoreWarning =>
+      'Your current progress and settings will be replaced by the ones in the file. Reminders stay as they are on this phone.';
+
+  @override
+  String get restoreConfirm => 'Restore';
+
+  @override
+  String restoreDone(String count) {
+    return 'Restored $count sections';
+  }
+
+  @override
+  String get restoreInvalid => 'This file isn\'t a Sabeelak backup.';
+
+  @override
+  String get silenceTitle => 'Silent during prayer';
+
+  @override
+  String get silenceSub =>
+      'Turns on Do Not Disturb at each prayer, then back off.';
+
+  @override
+  String get silenceNeedsAccess =>
+      'Allow Sabeelak to change Do Not Disturb to turn this on.';
+
+  @override
+  String get silenceOpenSettings => 'Open settings';
+
+  @override
+  String get silenceStartsAfter => 'Starts after the adhan by';
+
+  @override
+  String get silenceLasts => 'Stays silent for';
+
+  @override
+  String silenceMinutes(String n) {
+    return '$n min';
+  }
+
+  @override
+  String get silenceJumuahNote =>
+      'On Friday it lasts at least an hour for the khutbah.';
+
+  @override
+  String get nearestMosque => 'Mosques near me';
+
+  @override
+  String get nearestMosqueSub => 'Opens your map app';
+
+  @override
+  String get mosqueSearchQuery => 'mosque';
+
+  @override
+  String get tasbihCountA11y => 'Count';
+
+  @override
+  String tasbihProgressA11y(String count, String target) {
+    return '$count of $target';
+  }
+
+  @override
+  String get mushafPageLoading => 'Loading this page\'s font…';
+
+  @override
+  String get pageShape => 'Page';
+
+  @override
+  String get pageShapeText => 'Flowing text';
+
+  @override
+  String get pageShapeTextSub => 'Text you can enlarge; lines reflow to fit.';
+
+  @override
+  String get printedMadinah1421 => 'Madinah mushaf (1421H print)';
+
+  @override
+  String get printedMadinah1421Sub =>
+      'Page for page as in print · 15 lines, King Fahd Complex font';
+
+  @override
+  String get printedMadinah1405 => 'Madinah mushaf (1405H print)';
+
+  @override
+  String get printedMadinah1405Sub =>
+      'The older print many huffaz learned from';
+
+  @override
+  String get printedTajweed => 'Colour-coded tajweed mushaf';
+
+  @override
+  String get printedTajweedSub => 'Madinah pages with tajweed rules in colour';
+
+  @override
+  String get printedIndopak => 'IndoPak mushaf (15 lines)';
+
+  @override
+  String get printedIndopakSub => 'South Asian script, 15-line pages';
+
+  @override
+  String mushafOnDemand(String mb) {
+    return 'Pages download as you read · whole mushaf ≈ $mb MB';
+  }
+
+  @override
+  String get mushafDownloadAll => 'Download all';
+
+  @override
+  String mushafDownloading(String percent) {
+    return 'Downloading… $percent%';
+  }
+
+  @override
+  String get mushafOffline => 'Downloaded — reads offline';
+
+  @override
+  String get mushafDownloadFailed =>
+      'Download stopped. Check your connection and try again.';
+
+  @override
+  String get mushafDeleteFiles => 'Delete downloaded pages';
+
+  @override
+  String get mushafTextType => 'Text for tafsir and copying';
 }

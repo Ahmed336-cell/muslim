@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -30,4 +31,32 @@ Future<bool> openExternalUrl(String url) async {
     }
   }
   return false;
+}
+
+/// Opens a map app searching for mosques around [lat], [lon]: any map app
+/// on Android (geo: link), Apple Maps on iOS, Google Maps on the web
+/// otherwise.
+Future<bool> openNearbyMosques(
+  double lat,
+  double lon, {
+  required String query,
+}) async {
+  final q = Uri.encodeQueryComponent(query);
+  final candidates = [
+    if (defaultTargetPlatform == TargetPlatform.android)
+      Uri.parse('geo:$lat,$lon?q=$q'),
+    if (defaultTargetPlatform == TargetPlatform.iOS)
+      Uri.parse('maps://?q=$q&sll=$lat,$lon'),
+  ];
+  for (final uri in candidates) {
+    try {
+      if (await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+        return true;
+      }
+    } catch (_) {}
+  }
+  return openExternalUrl(
+    'https://www.google.com/maps/search/?api=1&query=$q'
+    '&center=$lat,$lon',
+  );
 }
